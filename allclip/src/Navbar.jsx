@@ -91,7 +91,7 @@ const Navbar = () => {
         return (
             <div className={`relative p-3 mb-2 rounded-xl border flex items-center gap-3 overflow-hidden transition-all duration-300 hover:scale-[1.02]
                 ${isDark ? 'bg-white/5 border-white/10 hover:bg-white/10' : 'bg-black/5 border-black/10 hover:bg-black/10'}
-                ${isItemDownloading && isDark ? 'shadow-[0_0_10px_rgba(34,197,94,0.1)] border-green-500/20' : ''}
+                ${isItemDownloading && isDark ? 'shadow-[0_0_10px_rgba(59,130,246,0.1)] border-blue-500/20' : ''}
                 ${isItemFailed ? 'border-red-500/30' : ''}
             `}>
                 {/* Shimmer Effect for Video */}
@@ -110,9 +110,9 @@ const Navbar = () => {
                     {/* Equalizer for Music */}
                     {isMusic && isItemDownloading && (
                         <div className="absolute bottom-1 right-1 flex items-end gap-[1px] h-3">
-                            <div className="w-[2px] bg-green-400 eq-bar"></div>
-                            <div className="w-[2px] bg-green-400 eq-bar" style={{ animationDelay: '0.2s' }}></div>
-                            <div className="w-[2px] bg-green-400 eq-bar" style={{ animationDelay: '0.4s' }}></div>
+                            <div className="w-[2px] bg-blue-400 eq-bar"></div>
+                            <div className="w-[2px] bg-blue-400 eq-bar" style={{ animationDelay: '0.2s' }}></div>
+                            <div className="w-[2px] bg-blue-400 eq-bar" style={{ animationDelay: '0.4s' }}></div>
                         </div>
                     )}
                 </div>
@@ -127,7 +127,7 @@ const Navbar = () => {
                     <div className="h-1.5 w-full bg-gray-600/30 rounded-full overflow-hidden mb-1.5">
                         <div 
                             className={`h-full rounded-full transition-all duration-500
-                                ${isItemDownloading ? 'bg-green-500' : ''}
+                                ${isItemDownloading ? 'bg-blue-500' : ''}
                                 ${isItemCompleted ? 'bg-green-500' : ''}
                                 ${isItemFailed ? 'bg-red-500' : ''}
                                 ${isItemPaused ? 'bg-yellow-500' : ''}
@@ -140,7 +140,7 @@ const Navbar = () => {
                     {/* Meta info */}
                     <div className="flex items-center justify-between text-[10px] uppercase font-bold tracking-wider" style={{ color: currentColors.secondary }}>
                         <div className="flex items-center gap-1.5">
-                            {isItemDownloading && <span className="text-green-500 flex items-center gap-1"><FiLoader className="animate-spin" /> Downloading</span>}
+                            {isItemDownloading && <span className="text-blue-500 flex items-center gap-1"><FiLoader className="animate-spin" /> Downloading</span>}
                             {isItemCompleted && <span className="text-green-500 flex items-center gap-1"><FiCheckCircle /> Completed</span>}
                             {isItemFailed && <span className="text-red-500 flex items-center gap-1"><FiAlertCircle /> Failed</span>}
                             {isItemPaused && <span className="text-yellow-500 flex items-center gap-1"><FiPauseCircle /> Paused</span>}
@@ -242,7 +242,7 @@ const Navbar = () => {
             <nav className={`px-4 sm:px-6 md:px-12 lg:px-24 xl:px-40 py-4 flex items-center justify-between sticky top-0 w-full z-50 transition-all duration-500
                 ${isHidden ? '-translate-y-full' : 'translate-y-0'}
                 ${isScrolled ? 'backdrop-blur-xl shadow-2xl' : ''}
-                ${isDownloading ? 'border-b border-green-500/30 shadow-[0_0_20px_rgba(34,197,94,0.15)]' : (isScrolled ? 'border-b' : 'border-b border-transparent')}
+                ${isDownloading ? 'border-b border-blue-500/30 shadow-[0_0_20px_rgba(59,130,246,0.15)]' : (isScrolled ? 'border-b' : 'border-b border-transparent')}
             `}
             style={{ 
                 backgroundColor: isScrolled ? (isDark ? 'rgba(12, 4, 20, 0.75)' : 'rgba(255, 255, 255, 0.85)') : currentColors.bg,
@@ -284,7 +284,7 @@ const Navbar = () => {
                         <button 
                             onClick={() => setShowDownloads(!showDownloads)}
                             className={`relative p-2.5 rounded-full border transition-all cursor-pointer overflow-hidden
-                                ${isDownloading ? 'border-green-500/50 bg-green-500/10' : 'hover:bg-white/5'}
+                                ${isDownloading ? 'border-blue-500/50 bg-blue-500/10' : 'hover:bg-white/5'}
                             `}
                             style={{ 
                                 backgroundColor: isDownloading ? '' : (isDark ? colors.dark.card : colors.light.card), 
@@ -294,14 +294,14 @@ const Navbar = () => {
                             {showDownloads ? (
                                 <FiX size={20} style={{ color: currentColors.text }} />
                             ) : (
-                                <FiDownload size={20} className={`${isDownloading ? 'text-green-400 animate-pulse' : ''}`} style={{ color: !isDownloading ? currentColors.text : undefined }} />
+                                <FiDownload size={20} className={`${isDownloading ? 'text-blue-400 animate-pulse' : ''}`} style={{ color: !isDownloading ? currentColors.text : undefined }} />
                             )}
                             
                             {/* Active Green Dot */}
                             {isDownloading && !showDownloads && (
                                 <span className="absolute top-1 right-1 flex h-2.5 w-2.5">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500"></span>
                                 </span>
                             )}
                         </button>
@@ -319,7 +319,7 @@ const Navbar = () => {
                                 <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: currentColors.border }}>
                                     <h3 className="font-bold text-lg flex items-center gap-2" style={{ color: currentColors.text }}>
                                         Downloads
-                                        {isDownloading && <FiLoader className="animate-spin text-green-500" size={16} />}
+                                        {isDownloading && <FiLoader className="animate-spin text-blue-500" size={16} />}
                                     </h3>
                                     <div className="flex items-center gap-2">
                                         <button 

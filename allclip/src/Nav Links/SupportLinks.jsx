@@ -3,11 +3,13 @@ import { Search, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { 
   FaYoutube, 
   FaInstagram, 
-  FaTiktok, 
   FaTwitter, 
   FaFacebookF, 
-  FaRedditAlien, 
-  FaSpotify 
+  FaRedditAlien,
+  FaVimeoV,
+  FaSoundcloud,
+  FaTwitch,
+  FaPinterestP
 } from 'react-icons/fa';
 
 const SupportedSites = () => {
@@ -16,11 +18,13 @@ const SupportedSites = () => {
   const platforms = [
     { name: "YouTube", icon: <FaYoutube size={40} />, color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20", type: "Video & Audio", status: "Active" },
     { name: "Instagram", icon: <FaInstagram size={40} />, color: "text-pink-500", bg: "bg-pink-500/10", border: "border-pink-500/20", type: "Video, Reels & Audio", status: "Active" },
-    { name: "TikTok", icon: <FaTiktok size={40} />, color: "text-white", bg: "bg-white/10", border: "border-slate-700", type: "Video & Audio", status: "Active" },
     { name: "X (Twitter)", icon: <FaTwitter size={40} />, color: "text-blue-400", bg: "bg-blue-400/10", border: "border-blue-400/20", type: "Video & GIF", status: "Active" },
     { name: "Facebook", icon: <FaFacebookF size={40} />, color: "text-blue-600", bg: "bg-blue-600/10", border: "border-blue-600/20", type: "Video & Audio", status: "Active" },
+    { name: "Vimeo", icon: <FaVimeoV size={40} />, color: "text-sky-400", bg: "bg-sky-400/10", border: "border-sky-400/20", type: "Video Only", status: "Active" },
     { name: "Reddit", icon: <FaRedditAlien size={40} />, color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20", type: "Video Only", status: "Active" },
-    { name: "Spotify", icon: <FaSpotify size={40} />, color: "text-green-500", bg: "bg-green-500/10", border: "border-green-500/20", type: "Audio Only", status: "Active" },
+    { name: "SoundCloud", icon: <FaSoundcloud size={40} />, color: "text-orange-400", bg: "bg-orange-400/10", border: "border-orange-400/20", type: "Audio Only", status: "Active" },
+    { name: "Twitch", icon: <FaTwitch size={40} />, color: "text-purple-500", bg: "bg-purple-500/10", border: "border-purple-500/20", type: "Video & Clips", status: "Active" },
+    { name: "Pinterest", icon: <FaPinterestP size={40} />, color: "text-red-600", bg: "bg-red-600/10", border: "border-red-600/20", type: "Video & GIF", status: "Active" }
   ];
 
   // Search Filter Logic

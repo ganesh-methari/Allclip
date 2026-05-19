@@ -67,7 +67,7 @@ const LandingPage = () => {
 
           {/* Subtitle */}
           <p className="text-zinc-400 text-base sm:text-lg md:text-xl max-w-md leading-relaxed">
-            Download videos and music from YouTube, Instagram, Facebook, X, SoundCloud, and more with blazing-fast speed.
+            Download videos and music from YouTube, Instagram, Facebook, X, SoundCloud, Twitch, Reddit, Pinterest, and more with blazing-fast speed.
           </p>
 
           {/* Buttons */}
@@ -152,7 +152,7 @@ const LandingPage = () => {
 
             {/* Platform Status List */}
             <div className="space-y-3">
-              {['YouTube', 'Spotify', 'TikTok'].map((platform, i) => (
+              {['YouTube', 'SoundCloud', 'Twitch'].map((platform, i) => (
                 <div key={i} className="flex justify-between items-center py-2 border-b border-zinc-800 last:border-0">
                   <span className="text-zinc-300 text-sm font-medium">{platform}</span>
                   <span className="text-blue-400 text-xs font-medium">Ready</span>

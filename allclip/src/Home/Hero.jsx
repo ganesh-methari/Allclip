@@ -380,17 +380,17 @@ export default function Hero() {
         }}
       />
 
-      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 font-sans text-zinc-50 bg-[#09090b] bg-[radial-gradient(ellipse_at_top,#0d2818_0%,#09090b_60%)]">
+      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 font-sans text-zinc-50 bg-[#09090b] bg-[radial-gradient(ellipse_at_top,#0f172a_0%,#09090b_60%)]">
         <div className="w-full max-w-[560px] bg-[#111113] border border-[#1f1f23] rounded-[28px] p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.6)]">
           {/* ==========================================
               LOGO
           ========================================== */}
           <div className="text-center mb-8">
             <h1 className="font-syne text-3xl sm:text-[2rem] font-extrabold tracking-[-0.5px]">
-              All<span className="text-emerald-400">Clip</span>
+              All<span className="text-blue-500">Clip</span>
             </h1>
             <p className="text-[0.8rem] text-zinc-600 mt-1">
-              YouTube • Instagram • Facebook • X • Vimeo • SoundCloud
+              YouTube • Instagram • Facebook • X • Vimeo • SoundCloud • Twitch • Reddit • Pinterest
             </p>
           </div>
 
@@ -401,7 +401,7 @@ export default function Hero() {
             <button
               className={`flex-1 flex items-center justify-center gap-2 p-[10px] rounded-[10px] border-none font-sans text-[0.9rem] font-semibold cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
                 tab === "music"
-                  ? "bg-emerald-400 text-black"
+                  ? "bg-blue-500 text-white"
                   : "bg-transparent text-zinc-400"
               }`}
               aria-pressed={tab === "music"}
@@ -414,7 +414,7 @@ export default function Hero() {
             <button
               className={`flex-1 flex items-center justify-center gap-2 p-[10px] rounded-[10px] border-none font-sans text-[0.9rem] font-semibold cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
                 tab === "video"
-                  ? "bg-emerald-400 text-black"
+                  ? "bg-blue-500 text-white"
                   : "bg-transparent text-zinc-400"
               }`}
               disabled={isSoundcloud}
@@ -437,7 +437,7 @@ export default function Hero() {
   className="flex items-center gap-[10px] mb-6"
   onSubmit={handleSubmit}
 >
-  <div className="flex items-center flex-1 min-w-0 bg-zinc-900 border border-zinc-800 rounded-[14px] px-3 focus-within:border-emerald-400 transition-colors">
+  <div className="flex items-center flex-1 min-w-0 bg-zinc-900 border border-zinc-800 rounded-[14px] px-3 focus-within:border-blue-500 transition-colors">
 
     <input
       type="text"
@@ -484,18 +484,18 @@ export default function Hero() {
     disabled={loading}
     aria-label="Search"
     className="
-      bg-emerald-400
+      bg-blue-500
       border-none
       rounded-[14px]
       py-3
       px-4
-      text-black
+      text-white
       cursor-pointer
       transition-all
       active:scale-95
       flex
       items-center
-      hover:bg-emerald-300
+      hover:bg-blue-400
       disabled:opacity-50
       disabled:cursor-not-allowed
     "
@@ -524,7 +524,7 @@ export default function Hero() {
                     alt={media.title}
                     onError={(e) => {
                       e.target.src =
-                        "https://placehold.co/90x90/18181b/34d399?text=No+Thumb";
+                        "https://placehold.co/90x90/18181b/3b82f6?text=No+Thumb";
                     }}
                   />
                   <div className="flex-1 overflow-hidden">
@@ -537,7 +537,7 @@ export default function Hero() {
                       </p>
                     )}
                     {media.duration && (
-                      <span className="inline-block bg-zinc-900 border border-zinc-800 rounded-[6px] py-[2px] px-[8px] text-[0.75rem] text-emerald-400">
+                      <span className="inline-block bg-zinc-900 border border-zinc-800 rounded-[6px] py-[2px] px-[8px] text-[0.75rem] text-blue-500">
                         ⏱ {formatDuration(media.duration)}
                       </span>
                     )}
@@ -557,7 +557,7 @@ export default function Hero() {
                     return (
                       <button
                         key={i}
-                        className="w-full bg-zinc-900 border border-zinc-800 rounded-[16px] p-[14px] flex items-center justify-between cursor-pointer transition-all text-left font-sans text-zinc-50 hover:border-emerald-400 hover:bg-[#1a2420] hover:-translate-y-px active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded-[16px] p-[14px] flex items-center justify-between cursor-pointer transition-all text-left font-sans text-zinc-50 hover:border-blue-500 hover:bg-blue-900/20 hover:-translate-y-px active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                         disabled={isThisOneDownloading}
                         aria-label={`Download ${f.ext} format`}
                         onClick={() =>
@@ -565,7 +565,7 @@ export default function Hero() {
                         }
                       >
                         <div>
-                          <p className="font-syne text-[1rem] font-extrabold uppercase text-emerald-400 leading-none mb-[3px]">
+                          <p className="font-syne text-[1rem] font-extrabold uppercase text-blue-500 leading-none mb-[3px]">
                             {f.ext}
                           </p>
 
@@ -597,7 +597,7 @@ export default function Hero() {
                           )}
                         </div>
 
-                        <div className="text-emerald-400 text-[1.1rem] flex-shrink-0">
+                        <div className="text-blue-500 text-[1.1rem] flex-shrink-0">
                           {isThisOneDownloading ? (
                             <FiLoader className="animate-spin" />
                           ) : (
@@ -616,7 +616,7 @@ export default function Hero() {
               FOOTER
           ========================================== */}
           <p className="text-center text-[0.72rem] text-zinc-800 mt-6">
-            Built with React + Node.js 💚
+            Built with React + Node.js 💙
           </p>
         </div>
       </div>
