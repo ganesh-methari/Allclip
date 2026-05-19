@@ -21,7 +21,6 @@ const Navbar = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [showDownloads, setShowDownloads] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
-    const [isHidden, setIsHidden] = useState(false);
     const lastScrollY = useRef(0);
     const { downloads, clearCompleted, handleStatusChange, cancelDownload } = useDownloads();
     const { isDark, colors, currentColors } = useTheme();
@@ -41,15 +40,13 @@ const Navbar = () => {
     useEffect(() => {
         const handleScroll = () => {
             const currentScrollY = window.scrollY;
+            
             setIsScrolled(currentScrollY > 20);
             
-            // Hide on scroll down, show on scroll up (Smart Navbar)
-            if (currentScrollY > lastScrollY.current && currentScrollY > 80) {
-                setIsHidden(true);
+            // Auto-close menus on significant scroll
+            if (Math.abs(currentScrollY - lastScrollY.current) > 30) {
                 setMenuOpen(false); // Auto-close mobile menu
                 setShowDownloads(false); // Auto-close downloads menu
-            } else {
-                setIsHidden(false);
             }
             
             lastScrollY.current = currentScrollY;
@@ -57,16 +54,6 @@ const Navbar = () => {
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
-
-    // Close dropdown when clicking outside (simple overlay implementation)
-    useEffect(() => {
-        if (showDownloads) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-        return () => { document.body.style.overflow = 'unset'; };
-    }, [showDownloads]);
 
     const handleNavClick = (e, href) => {
         if (href.startsWith('#') && href.length > 1) {
@@ -240,7 +227,6 @@ const Navbar = () => {
             )}
 
             <nav className={`px-4 sm:px-6 md:px-12 lg:px-24 xl:px-40 py-4 flex items-center justify-between sticky top-0 w-full z-50 transition-all duration-500
-                ${isHidden ? '-translate-y-full' : 'translate-y-0'}
                 ${isScrolled ? 'backdrop-blur-xl shadow-2xl' : ''}
                 ${isDownloading ? 'border-b border-blue-500/30 shadow-[0_0_20px_rgba(59,130,246,0.15)]' : (isScrolled ? 'border-b' : 'border-b border-transparent')}
             `}
@@ -282,6 +268,7 @@ const Navbar = () => {
                     {/* Downloads Button */}
                     <div className="static md:relative">
                         <button 
+                            type="button"
                             onClick={() => setShowDownloads(!showDownloads)}
                             className={`relative p-2.5 rounded-full border transition-all cursor-pointer overflow-hidden
                                 ${isDownloading ? 'border-blue-500/50 bg-blue-500/10' : 'hover:bg-white/5'}

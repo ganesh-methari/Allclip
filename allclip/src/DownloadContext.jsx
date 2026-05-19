@@ -30,8 +30,13 @@ export const DownloadProvider = ({ children }) => {
     const controller = cancelControllers.current.get(id);
     if (controller) {
       controller.abort();
-      updateDownload(id, { status: 'cancelled', speed: 'Cancelled', eta: '-' });
     }
+    updateDownload(id, { status: 'cancelled', speed: '-', eta: '-' });
+  }, []);
+
+  const removeDownload = useCallback((id) => {
+    setDownloads((prev) => prev.filter((d) => d.id !== id));
+    cancelControllers.current.delete(id);
   }, []);
 
   const clearCompleted = useCallback(() => {
@@ -47,7 +52,7 @@ export const DownloadProvider = ({ children }) => {
 
   return (
     <DownloadContext.Provider
-      value={{ downloads, addDownload, updateDownload, clearCompleted, handleStatusChange, cancelDownload }}
+      value={{ downloads, addDownload, updateDownload, clearCompleted, handleStatusChange, cancelDownload, removeDownload }}
     >
       {children}
     </DownloadContext.Provider>

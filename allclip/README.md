@@ -1,16 +1,41 @@
-# React + Vite
+ AllClip 💙
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Universal Media Downloader**
 
-Currently, two official plugins are available:
+Download videos and music from YouTube, Instagram, Facebook, X, SoundCloud, Twitch, Reddit, Pinterest, and more with blazing-fast speed.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Features
 
-## React Compiler
+- **Chunk-by-Chunk Streaming:** Uses the native fetch API to download media in byte-chunks rather than loading massive files into RAM.
+- **Flawless Pause & Resume:** Holds TCP connections open and uses Byte-Range requests to perfectly resume dropped downloads.
+- **Immediate Cancellation:** Instantly kill network requests via `AbortController` to free up your bandwidth on the fly.
+- **Memory Safe Assembly:** Actively manages `Blob` objects to prevent memory leaks and browser crashes during large downloads.
+- **Dynamic UI Animations:** Beautiful CSS equalizer and shimmer animations for active audio and video extractions.
+- **Global Download Manager:** Track all active, paused, and completed downloads globally using a responsive navigation bar.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🚀 Tech Stack
 
-## Expanding the ESLint configuration
+- **Frontend:** React 18, Vite, Tailwind CSS, React Router, Axios
+- **Backend:** Node.js, Express
+- **Extraction Engine:** FFmpeg, yt-dlp (Python)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🛠️ Getting Started
+
+### Prerequisites
+- Node.js (v16+)
+- Python (for yt-dlp)
+- FFmpeg installed and added to your system PATH
+
+### Installation
+
+1. **Clone the repository** and navigate to the project directory.
+2. **Install Frontend Dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Start the Development Server:**
+   ```bash
+   npm run dev
+   ```
+
+*Note: Ensure your Node.js backend server is actively running on port `5000` to successfully fetch and download media.*

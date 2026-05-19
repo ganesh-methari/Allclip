@@ -9,36 +9,104 @@ import Architecture from './Architecture';
 import TechStack from './TechStack';
 import CTA from './CTA';
 
-const LandingPage = () => {
-  // State to track the 3D rotation of the card
+// =======================
+// ISOLATED 3D CARD COMPONENT
+// =======================
+const TiltCard = () => {
   const [rotate, setRotate] = useState({ x: 0, y: 0 });
   const cardRef = useRef(null);
 
-  // Calculate tilt based on mouse position
   const handleMouseMove = (e) => {
     if (!cardRef.current) return;
     
     const card = cardRef.current;
     const rect = card.getBoundingClientRect();
     
-    // Find mouse position relative to the card's center
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
     
-    // Calculate rotation degrees (adjust the '15' to make the tilt more or less extreme)
     const rotateX = ((y - centerY) / centerY) * -15; 
     const rotateY = ((x - centerX) / centerX) * 15;
     
     setRotate({ x: rotateX, y: rotateY });
   };
 
-  // Reset tilt when mouse leaves the card
   const handleMouseLeave = () => {
     setRotate({ x: 0, y: 0 });
   };
 
+  return (
+    <div 
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
+        transition: rotate.x === 0 && rotate.y === 0 ? 'transform 0.5s ease-out' : 'transform 0.1s ease-out'
+      }}
+      className="relative w-full max-w-[280px] sm:max-w-[320px] md:max-w-sm bg-[#111113]/80 backdrop-blur-xl border border-[#1f1f23] rounded-3xl p-4 sm:p-6 shadow-2xl z-10 transform-style-3d mx-auto mt-8 md:mt-0"
+    >
+      <div className="absolute -left-4 sm:-left-12 top-10 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[40px]">
+        <FiZap size={16} className="text-yellow-500" /> Ultra Fast
+      </div>
+      <div className="absolute -right-4 sm:-right-8 top-1/2 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[50px]">
+        <MdLocalFireDepartment size={16} className="text-orange-500" /> Trending
+      </div>
+      <div className="absolute -right-2 sm:-right-4 bottom-16 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[30px]">
+        <FiMusic size={16} className="text-purple-400" /> Lossless Audio
+      </div>
+
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <p className="text-zinc-400 text-xs mb-1">Active Download</p>
+          <h3 className="text-white font-bold text-lg">cinematic_video.mp4</h3>
+        </div>
+        <span className="bg-blue-500/20 text-blue-400 text-xs font-bold px-2 py-1 rounded">8K HDR</span>
+      </div>
+
+      <div className="w-full h-32 bg-gradient-to-br from-zinc-800 to-[#09090b] rounded-xl flex items-center justify-center border border-zinc-700 mb-6 shadow-inner">
+        <FiPlay size={40} className="text-zinc-500 opacity-50" />
+      </div>
+
+      <div className="mb-6">
+        <div className="flex justify-between text-xs text-zinc-400 mb-2">
+          <span>Downloading...</span>
+          <span>72%</span>
+        </div>
+        <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+          <div className="w-[72%] h-full bg-blue-500 rounded-full"></div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="bg-zinc-900/50 rounded-xl p-3 border border-zinc-800/50">
+          <p className="text-zinc-400 text-xs mb-1">Speed</p>
+          <p className="text-white font-bold text-2xl">48MB/s</p>
+        </div>
+        <div className="bg-zinc-900/50 rounded-xl p-3 border border-zinc-800/50">
+          <p className="text-zinc-400 text-xs mb-1">Quality</p>
+          <p className="text-white font-bold text-2xl">8K</p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {['YouTube', 'SoundCloud', 'Twitch'].map((platform, i) => (
+          <div key={i} className="flex justify-between items-center py-2 border-b border-zinc-800 last:border-0">
+            <span className="text-zinc-300 text-sm font-medium">{platform}</span>
+            <span className="text-blue-400 text-xs font-medium">Ready</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// =======================
+// MAIN LANDING PAGE
+// =======================
+const LandingPage = () => {
   return (
     <div className="bg-[#09090b] font-sans text-white w-full">
       <div className="relative min-h-[calc(100vh-75px)] flex items-center justify-center p-4 sm:p-8 py-16 overflow-hidden border-b border-[#1f1f23]">
@@ -90,77 +158,7 @@ const LandingPage = () => {
         {/* RIGHT COLUMN: 3D CARD     */}
         {/* ========================= */}
         <div className="relative flex justify-center items-center perspective-[1000px]">
-
-          {/* The Tilt Card */}
-          <div 
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{
-              transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
-              transition: rotate.x === 0 && rotate.y === 0 ? 'transform 0.5s ease-out' : 'transform 0.1s ease-out'
-            }}
-            className="relative w-full max-w-[280px] sm:max-w-[320px] md:max-w-sm bg-[#111113]/80 backdrop-blur-xl border border-[#1f1f23] rounded-3xl p-4 sm:p-6 shadow-2xl z-10 transform-style-3d mx-auto mt-8 md:mt-0"
-          >
-            {/* Floating Badges */}
-            <div className="absolute -left-4 sm:-left-12 top-10 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[40px]">
-              <FiZap size={16} className="text-yellow-500" /> Ultra Fast
-            </div>
-            <div className="absolute -right-4 sm:-right-8 top-1/2 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[50px]">
-              <MdLocalFireDepartment size={16} className="text-orange-500" /> Trending
-            </div>
-            <div className="absolute -right-2 sm:-right-4 bottom-16 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[30px]">
-              <FiMusic size={16} className="text-purple-400" /> Lossless Audio
-            </div>
-
-            {/* Card Content Top */}
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <p className="text-zinc-400 text-xs mb-1">Active Download</p>
-                <h3 className="text-white font-bold text-lg">cinematic_video.mp4</h3>
-              </div>
-              <span className="bg-blue-500/20 text-blue-400 text-xs font-bold px-2 py-1 rounded">8K HDR</span>
-            </div>
-
-            {/* Video Thumbnail Placeholder */}
-            <div className="w-full h-32 bg-gradient-to-br from-zinc-800 to-[#09090b] rounded-xl flex items-center justify-center border border-zinc-700 mb-6 shadow-inner">
-              <FiPlay size={40} className="text-zinc-500 opacity-50" />
-            </div>
-
-            {/* Progress Bar */}
-            <div className="mb-6">
-              <div className="flex justify-between text-xs text-zinc-400 mb-2">
-                <span>Downloading...</span>
-                <span>72%</span>
-              </div>
-              <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
-                <div className="w-[72%] h-full bg-blue-500 rounded-full"></div>
-              </div>
-            </div>
-
-            {/* Speed & Quality Grid */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="bg-zinc-900/50 rounded-xl p-3 border border-zinc-800/50">
-                <p className="text-zinc-400 text-xs mb-1">Speed</p>
-                <p className="text-white font-bold text-2xl">48MB/s</p>
-              </div>
-              <div className="bg-zinc-900/50 rounded-xl p-3 border border-zinc-800/50">
-                <p className="text-zinc-400 text-xs mb-1">Quality</p>
-                <p className="text-white font-bold text-2xl">8K</p>
-              </div>
-            </div>
-
-            {/* Platform Status List */}
-            <div className="space-y-3">
-              {['YouTube', 'SoundCloud', 'Twitch'].map((platform, i) => (
-                <div key={i} className="flex justify-between items-center py-2 border-b border-zinc-800 last:border-0">
-                  <span className="text-zinc-300 text-sm font-medium">{platform}</span>
-                  <span className="text-blue-400 text-xs font-medium">Ready</span>
-                </div>
-              ))}
-            </div>
-
-          </div>
+          <TiltCard />
         </div>
 
         {/* SCROLL DOWN INDICATOR */}

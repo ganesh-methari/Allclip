@@ -19,6 +19,8 @@ import { useDownloads } from "../DownloadContext";
 // ✅ API BASE
 // ==========================================
 const API = `http://${window.location.hostname}:5000`;
+// const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.hostname.startsWith("192.168.");
+// const API = isLocal ? `http://${window.location.hostname}:5000` : "https://allclipbackend.onrender.com";
 
 
 // ==========================================
@@ -106,7 +108,7 @@ export default function Hero() {
   const [loading, setLoading]     = useState(false);
   const [activelyDownloadingFormats, setActivelyDownloadingFormats] = useState([]);
   
-  const { addDownload, updateDownload, downloads } = useDownloads();
+  const { addDownload, updateDownload, downloads, removeDownload } = useDownloads();
 
   const controllersRef = useRef({});
   const activeDownloadsRef = useRef({});
@@ -244,6 +246,16 @@ export default function Hero() {
       toast.success("Download started", { id: toastId });
 
       while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+
+        chunks.push(value);
+        loadedBytes += value.byteLength;
+        activeData.loadedBytes = loadedBytes;
+
+        const now = Date.now();
+        if (now - lastReportTime > 500) {
         const currentDownload = latestDownloadsRef.current?.find(d => d.id === downloadId);
         
         // Handle Immediate Cancel
@@ -258,16 +270,6 @@ export default function Hero() {
           continue;
         }
 
-        const { done, value } = await reader.read();
-        
-        if (done) break;
-
-        chunks.push(value);
-        loadedBytes += value.byteLength;
-        activeData.loadedBytes = loadedBytes;
-
-        const now = Date.now();
-        if (now - lastReportTime > 500) {
           const timeDiff = (now - lastReportTime) / 1000;
           const bytesDiff = loadedBytes - lastReportLoaded;
           const speedBps = bytesDiff / timeDiff;
@@ -299,6 +301,7 @@ export default function Hero() {
     } catch (err) {
       if (err.name === 'AbortError' || err.message === 'CanceledError') {
         toast.dismiss(toastId);
+        if (removeDownload) removeDownload(downloadId);
       } else {
         toast.error(err.message || "Download failed ❌", { id: toastId });
         updateDownload(downloadId, { status: 'failed', speed: '-', eta: '-' });
