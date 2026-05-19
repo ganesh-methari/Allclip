@@ -1,8 +1,9 @@
 // ==========================================
-// ✅ Hero.jsx
+// ✅ App.jsx
 // ==========================================
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState } from "react";
+
 import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 import {
@@ -10,614 +11,419 @@ import {
   FiMusic,
   FiVideo,
   FiLoader,
-  FiSearch,
-  FiX,
 } from "react-icons/fi";
-import { useDownloads } from "../DownloadContext";
 
-// ==========================================
-// ✅ API BASE
-// ==========================================
-const API = `http://${window.location.hostname}:5000`;
-
-
-// ==========================================
-// ✅ THUMBNAIL PROXY
-// ==========================================
-function thumb(url) {
-  if (!url) return "";
-  return `${API}/proxy/thumbnail?url=${encodeURIComponent(url)}`;
-}
-
-// ==========================================
-// ✅ FORMAT DURATION
-// ==========================================
-function formatDuration(sec) {
-  if (!sec) return "";
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = Math.floor(sec % 60);
-  if (h > 0)
-    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
-// ==========================================
-// ✅ TRIGGER DOWNLOAD HELPER
-// ==========================================
-function triggerDownload(data, filename, type) {
-  const blob = data instanceof Blob ? data : new Blob([data], { type });
-  const blobUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = blobUrl;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(blobUrl);
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-}
-
-// ==========================================
-// ✅ SKELETON LOADER
-// ==========================================
-function SkeletonLoader() {
-  return (
-    <div className="animate-fadeIn">
-      {/* MEDIA INFO SKELETON */}
-      <div className="flex animate-pulse gap-3 sm:gap-[14px] mb-6 pb-6 border-b border-zinc-800">
-        <div className="w-20 h-20 sm:w-[90px] sm:h-[90px] rounded-[12px] bg-zinc-800 shrink-0"></div>
-        <div className="flex-1 space-y-3 py-1">
-          <div className="h-5 rounded bg-zinc-800"></div>
-          <div className="h-5 w-4/5 rounded bg-zinc-800"></div>
-          <div className="h-4 w-1/2 rounded bg-zinc-800"></div>
-          <div className="h-6 w-1/4 rounded bg-zinc-800"></div>
-        </div>
-      </div>
-
-      {/* FORMATS SKELETON */}
-      <p className="text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-zinc-700 mb-[10px]">
-        Choose Format
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[10px]">
-        {[...Array(4)].map((_, i) => (
-          <div
-            key={i}
-            className="h-[88px] animate-pulse rounded-[16px] bg-zinc-900 border border-zinc-800"
-          ></div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ==========================================
-// ✅ HERO COMPONENT
-// ==========================================
-export default function Hero() {
+function App() {
 
   // ==========================================
-  // ✅ STATES
+  // ✅ THUMBNAIL FETCH — fetch() with headers
+  // <img> tag headers support nahi karta
   // ==========================================
-  const [tab, setTab]             = useState("music");
-  const [url, setUrl]             = useState("");
-  const [musicData, setMusicData] = useState(null);
-  const [videoData, setVideoData] = useState(null);
-  const [loading, setLoading]     = useState(false);
-  const [activelyDownloadingFormats, setActivelyDownloadingFormats] = useState([]);
-  
-  const { addDownload, updateDownload, downloads } = useDownloads();
+  const [url, setUrl] =
+    useState("");
 
-  const controllersRef = useRef({});
-  const activeDownloadsRef = useRef({});
-  const latestDownloadsRef = useRef(downloads);
+  const [video, setVideo] =
+    useState(null);
 
-  // ==========================================
-  // ✅ ACTIVE MEDIA based on tab
-  // ==========================================
-  const media = tab === "music" ? musicData : videoData;
+  const [loading, setLoading] =
+    useState(false);
+
+  const [downloading,
+    setDownloading] =
+    useState(false);
 
   // ==========================================
-  // ✅ SOUNDCLOUD DETECTION
+  // ✅ API
   // ==========================================
-  const isSoundcloud =
-    url.includes("soundcloud.com") ||
-    url.includes("on.soundcloud.com");
+  const API =
+    "https://allclipbackend.onrender.com/music";
 
   // ==========================================
   // ✅ SWITCH TAB — keep URL, reset results
   // ==========================================
-  const switchTab = useCallback((t) => {
-    setTab(t);
-  }, []);
-  
-  // ==========================================
-  // ✅ GET INFO — fetch both at once
-  // ==========================================
-  const getInfo = useCallback(async () => {
-    if (!url.trim()) return toast.error("Paste a link first 🔗");
+  const getInfo = async () => {
+
+    if (!url) {
+
+      return toast.error(
+        "Paste media link 🔗"
+      );
+    }
 
     try {
       setLoading(true);
-       setMusicData(null);
-       setVideoData(null);
 
-      const [musicRes, videoRes] = await Promise.allSettled([
-        axios.post(`${API}/music/info`, { url }, { timeout: 30000 }),
-        axios.post(`${API}/video/info`, { url }, { timeout: 30000 }),
-      ]);
+      setVideo(null);
 
-      if (musicRes.status === "fulfilled") setMusicData(musicRes.value.data);
-      if (videoRes.status === "fulfilled") setVideoData(videoRes.value.data);
+      const res =
+        await axios.post(
 
-      if (
-        musicRes.status === "rejected" &&
-        videoRes.status === "rejected"
-      ) {
-        toast.error("Failed to fetch ❌");
+          `${API}/info`,
+
+          { url },
+
+          {
+            timeout: 30000,
+          }
+        );
+
+      setVideo(res.data);
+
+      if (musicRes.status === "rejected" && videoRes.status === "rejected") {
+        toast.error(
+          musicRes.reason?.response?.data?.error || "Failed to fetch ❌"
+        );
       }
-
     } catch (err) {
       toast.error(err.message || "Failed ❌");
     } finally {
       setLoading(false);
     }
-  }, [url]);
+  };
 
   // ==========================================
-  // ✅ HANDLE DOWNLOAD (MUSIC & VIDEO)
+  // ✅ DOWNLOAD
   // ==========================================
-  const handleDownload = useCallback(async (format, isMusic, existingId = null, targetUrl = url) => {
-    const toastId = toast.loading(existingId ? `Resuming download ${isMusic ? '🎵' : '🎬'}` : `Preparing download ${isMusic ? '🎵' : '🎬'}`);
-    const downloadId = existingId || Date.now();
-    const formatIdentifier = isMusic ? format.format_id : format.height;
-    
-    setActivelyDownloadingFormats(prev => [...prev, formatIdentifier]);
-    
-    const controller = new AbortController();
-    controllersRef.current[downloadId] = controller;
-    
-    // Prepare chunks for byte-range resume if this is a retry
-    let chunks = [];
-    let loadedBytes = 0;
-    
-    if (activeDownloadsRef.current[downloadId]) {
-      chunks = activeDownloadsRef.current[downloadId].chunks || [];
-      loadedBytes = activeDownloadsRef.current[downloadId].loadedBytes || 0;
-    } else {
-      activeDownloadsRef.current[downloadId] = { format, url: targetUrl, isMusic, chunks: [], loadedBytes: 0 };
-    }
+  const handleDownload =
+    async (formatId) => {
 
-    const activeData = activeDownloadsRef.current[downloadId];
+      const toastId =
+        toast.loading(
+          "Downloading song 🎵"
+        );
 
-    if (!existingId) {
-      addDownload({
-        id: downloadId,
-        type: isMusic ? 'music' : 'video',
-        name: `${media?.title || (isMusic ? 'Audio' : 'Video')}.${isMusic ? 'mp3' : 'mp4'}`,
-        progress: 0,
-        speed: 'Processing...',
-        eta: '-',
-        status: 'downloading'
-      });
-    }
+      try {
 
-    try {
-      const endpoint = isMusic ? '/music/download' : '/video/download';
-      const queryParams = new URLSearchParams({ url: targetUrl });
-      if (isMusic) queryParams.append('format', formatIdentifier);
-      else queryParams.append('height', formatIdentifier);
+        setDownloading(true);
 
-      const headers = {};
-      if (loadedBytes > 0) {
-        headers['Range'] = `bytes=${loadedBytes}-`;
-      }
+        const response =
+          await axios.get(
 
-      const response = await fetch(`${API}${endpoint}?${queryParams.toString()}`, {
-        signal: controller.signal,
-        headers
-      });
+            `${API}/download`,
 
-      if (!response.ok) {
-        throw new Error(`Failed with status: ${response.status}`);
-      }
+            {
+              params: {
+                url,
+                format: formatId,
+              },
 
-      // If the backend didn't accept the Range header, clear memory & restart from 0
-      if (response.status !== 206 && loadedBytes > 0) {
-        chunks = [];
-        loadedBytes = 0;
-        activeData.chunks = chunks;
-        activeData.loadedBytes = loadedBytes;
-      }
+              responseType:
+                "blob",
 
-      const contentLength = response.headers.get('content-length');
-      const totalBytes = contentLength ? parseInt(contentLength, 10) + loadedBytes : 0;
-      
-      let filename = response.headers.get("x-file-name");
-      if (filename) filename = decodeURIComponent(filename);
-      else filename = isMusic ? "music.mp3" : "video.mp4";
+              timeout: 120000,
+            }
+          );
 
-      const reader = response.body.getReader();
-      let lastReportTime = Date.now();
-      let lastReportLoaded = loadedBytes;
-      
-      toast.success("Download started", { id: toastId });
+        // ==========================================
+        // ✅ FILE NAME
+        // ==========================================
+        const filename =
+          decodeURIComponent(
 
-      while (true) {
-        const currentDownload = latestDownloadsRef.current?.find(d => d.id === downloadId);
-        
-        // Handle Immediate Cancel
-        if (currentDownload?.status === 'cancelled') {
-          controller.abort();
-          throw new Error('CanceledError');
-        }
+            response.headers[
+              "x-file-name"
+            ] ||
 
-        // Handle Immediate Pause (Creates Backpressure)
-        if (currentDownload?.status === 'paused') {
-          await new Promise(resolve => setTimeout(resolve, 500));
-          continue;
-        }
+            "music.mp3"
+          );
 
-        const { done, value } = await reader.read();
-        
-        if (done) break;
+        // ==========================================
+        // ✅ FILE
+        // ==========================================
+        const file =
+          new File(
 
-        chunks.push(value);
-        loadedBytes += value.byteLength;
-        activeData.loadedBytes = loadedBytes;
+            [response.data],
 
-        const now = Date.now();
-        if (now - lastReportTime > 500) {
-          const timeDiff = (now - lastReportTime) / 1000;
-          const bytesDiff = loadedBytes - lastReportLoaded;
-          const speedBps = bytesDiff / timeDiff;
-          const speed = (speedBps / (1024 * 1024)).toFixed(1) + ' MB/s';
-          
-          let progress = 50;
-          let eta = '-';
-          if (totalBytes) {
-            progress = Math.round((loadedBytes * 100) / totalBytes);
-            const remainingBytes = totalBytes - loadedBytes;
-            const etaSeconds = speedBps > 0 ? Math.round(remainingBytes / speedBps) : 0;
-            eta = etaSeconds + 's';
+            filename,
+
+            {
+              type:
+                "audio/mpeg",
+            }
+          );
+
+        // ==========================================
+        // ✅ DOWNLOAD
+        // ==========================================
+        const downloadUrl =
+          URL.createObjectURL(
+            file
+          );
+
+        const a =
+          document.createElement(
+            "a"
+          );
+
+        a.href =
+          downloadUrl;
+
+        a.download =
+          filename;
+
+        document.body.appendChild(
+          a
+        );
+
+        a.click();
+
+        a.remove();
+
+        URL.revokeObjectURL(
+          downloadUrl
+        );
+
+        toast.success(
+          "Download completed ✅",
+          {
+            id: toastId,
           }
+        );
 
-          updateDownload(downloadId, { progress, speed, eta });
-          
-          lastReportTime = now;
-          lastReportLoaded = loadedBytes;
-        }
+      } catch (err) {
+
+        console.log(err);
+
+        toast.error(
+
+          err.response?.data?.error ||
+
+          err.message ||
+
+          "Download failed ❌",
+
+          {
+            id: toastId,
+          }
+        );
+
+      } finally {
+
+        setDownloading(false);
       }
+    };
 
-      const mimeType = isMusic ? "audio/mpeg" : "video/mp4";
-      const blob = new Blob(chunks, { type: mimeType });
-      
-      triggerDownload(blob, filename, mimeType);
-      updateDownload(downloadId, { progress: 100, speed: '-', eta: '-', status: 'completed' });
-      delete activeDownloadsRef.current[downloadId];
-
-    } catch (err) {
-      if (err.name === 'AbortError' || err.message === 'CanceledError') {
-        toast.dismiss(toastId);
-      } else {
-        toast.error(err.message || "Download failed ❌", { id: toastId });
-        updateDownload(downloadId, { status: 'failed', speed: '-', eta: '-' });
-      }
-    } finally {
-      setActivelyDownloadingFormats(prev => prev.filter(id => id !== formatIdentifier));
-      delete controllersRef.current[downloadId];
-    }
-  }, [url, media, addDownload, updateDownload]);
-
-  // ==========================================
-  // ✅ HANDLE PAUSE / RESUME / CANCEL
-  // ==========================================
-  useEffect(() => {
-    if (!downloads) return;
-    latestDownloadsRef.current = downloads;
-
-    downloads.forEach(d => {
-      const controller = controllersRef.current[d.id];
-      const activeData = activeDownloadsRef.current[d.id];
-
-      if (d.status === 'cancelled') {
-        if (controller) {
-          controller.abort();
-          delete controllersRef.current[d.id];
-        }
-        if (activeData) delete activeDownloadsRef.current[d.id];
-      } else if (d.status === 'downloading') {
-        if (!controller && activeData) {
-          // Resume / Retry
-          handleDownload(activeData.format, activeData.isMusic, d.id, activeData.url);
-        }
-      }
-    });
-  }, [downloads, handleDownload]);
-
-  // ==========================================
-  // ✅ INPUT HANDLERS — Memoized with useCallback
-  // ==========================================
-  const handleUrlChange = useCallback((e) => {
-    const val = e.target.value;
-    setUrl(val);
-    setMusicData(null);
-    setVideoData(null);
-
-    // auto switch to music for soundcloud
-    if (val.includes("soundcloud.com") || val.includes("on.soundcloud.com")) {
-      setTab("music");
-    }
-  }, []);
-
-  const handleSubmit = useCallback((e) => {
-    e.preventDefault();
-    getInfo();
-  }, [getInfo]);
-
-  const clearUrl = useCallback(() => {
-    setUrl("");
-    setMusicData(null);
-    setVideoData(null);
-  }, []);
-
-  // ==========================================
-  // ✅ RENDER
-  // ==========================================
   return (
-    <>
+    <div className="min-h-screen bg-black text-white flex items-center justify-center p-4">
+
+      {/* ==========================================
+          ✅ TOASTER
+      ========================================== */}
       <Toaster
-        position="bottom-center"
+        position="top-center"
+
         toastOptions={{
           style: {
-            background: "rgba(24, 24, 27, 0.8)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-            color: "#fafafa",
-            border: "1px solid rgba(39, 39, 42, 0.5)",
-            fontFamily: "inherit",
+
+            background:
+              "#18181b",
+
+            color:
+              "#ffffff",
+
+            border:
+              "1px solid #27272a",
           },
         }}
       />
 
-      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 font-sans text-zinc-50 bg-[#09090b]">
-        <div className="w-full max-w-[560px] bg-[#111113] border border-[#1f1f23] rounded-[28px] p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.6)]">
-          {/* ==========================================
-              LOGO
-          ========================================== */}
-          <div className="text-center mb-8">
-            <h1 className="font-syne text-3xl sm:text-[2rem] font-extrabold tracking-[-0.5px]">
-              All<span className="text-blue-500">Clip</span>
-            </h1>
-            <p className="text-[0.8rem] text-zinc-600 mt-1">
-              YouTube • Instagram • Facebook • X • Vimeo • SoundCloud • Reddit
-            </p>
+      {/* ==========================================
+          ✅ MAIN CARD
+      ========================================== */}
+      <div className="w-full max-w-xl bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl">
+
+        {/* ==========================================
+            ✅ HEADER
+        ========================================== */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+
+          <div className="bg-emerald-500/20 p-3 rounded-2xl">
+
+            <FiMusic className="text-emerald-400 text-2xl" />
           </div>
 
-          {/* ==========================================
-              TABS
-          ========================================== */}
-          <div className="flex bg-zinc-900 border border-zinc-800 rounded-[14px] p-1 mb-6 gap-1">
-            <button
-              className={`flex-1 flex items-center justify-center gap-2 p-[10px] rounded-[10px] border-none font-sans text-[0.9rem] font-semibold cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
-                tab === "music"
-                  ? "bg-blue-600 text-white"
-                  : "bg-transparent text-zinc-400"
-              }`}
-              aria-pressed={tab === "music"}
-              onClick={() => switchTab("music")}
-            >
-              <FiMusic size={15} />
+          <h1 className="text-3xl font-bold">
+
+            AllClip
+
+            <span className="text-emerald-400">
+              {" "}
               Music
-            </button>
+            </span>
+          </h1>
+        </div>
 
-            <button
-              className={`flex-1 flex items-center justify-center gap-2 p-[10px] rounded-[10px] border-none font-sans text-[0.9rem] font-semibold cursor-pointer transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
-                tab === "video"
-                  ? "bg-blue-600 text-white"
-                  : "bg-transparent text-zinc-400"
-              }`}
-              disabled={isSoundcloud}
-              aria-pressed={tab === "video"}
-              title={isSoundcloud ? "SoundCloud is audio only" : ""}
-              onClick={() => {
-                if (isSoundcloud) return;
-                switchTab("video");
-              }}
-            >
-              <FiVideo size={15} />
-              Video
-            </button>
-          </div>
+        {/* ==========================================
+            ✅ INPUT
+        ========================================== */}
+        <div className="flex flex-col gap-4">
 
-          {/* ==========================================
-              INPUT
-          ========================================== */}
-<form
-  className="flex items-center gap-[10px] mb-6"
-  onSubmit={handleSubmit}
->
-  <div className="flex items-center flex-1 min-w-0 bg-zinc-900 border border-zinc-800 rounded-[14px] px-3 focus-within:border-blue-500 transition-colors">
+          <input
+            type="text"
 
-    <input
-      type="text"
-      value={url}
-      onChange={handleUrlChange}
-      placeholder={
-        tab === "music"
-          ? "Paste music link..."
-          : "Paste video link..."
-      }
-      aria-label={
-        tab === "music"
-          ? "Paste music link"
-          : "Paste video link"
-      }
-      className="
-        flex-1
-        min-w-0
-        p-3
-        bg-transparent
-        text-zinc-50
-        text-[0.9rem]
-        outline-none
-        truncate
-        placeholder:text-zinc-700
-      "
-    />
+            autoFocus
 
-    {url && (
-      <button
-        type="button"
-        onClick={clearUrl}
-        title="Clear"
-        aria-label="Clear input"
-        className="ml-2 text-zinc-500 hover:text-zinc-300 transition-colors"
-      >
-        <FiX size={18} />
-      </button>
-    )}
-  </div>
+            value={url}
 
-  <button
-    type="submit"
-    disabled={loading}
-    aria-label="Search"
-    className="
-      bg-blue-600
-      border-none
-      rounded-[14px]
-      py-3
-      px-4
-      text-white
-      cursor-pointer
-      transition-all
-      active:scale-95
-      flex
-      items-center
-      hover:bg-blue-500
-      disabled:opacity-50
-      disabled:cursor-not-allowed
-    "
-  >
-    {loading ? (
-      <FiLoader size={18} className="animate-spin" />
-    ) : (
-      <FiSearch size={18} />
-    )}
-  </button>
-</form>
+            placeholder="Paste media link..."
+
+            onChange={(e) => {
+
+              setUrl(
+                e.target.value
+              );
+
+              setVideo(null);
+            }}
+
+            onKeyDown={(e) => {
+
+              if (
+                e.key === "Enter"
+              ) {
+
+                getInfo();
+              }
+            }}
+
+            className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-4 outline-none focus:border-emerald-500 transition-all"
+          />
 
           {/* ==========================================
-              RESULT
+              ✅ BUTTON
           ========================================== */}
-          {loading ? (
-            <div aria-live="polite"><SkeletonLoader /></div>
-          ) : (
-            media && (
-              <div className="animate-fadeIn" aria-live="polite">
-                {/* MEDIA INFO */}
-                <div className="flex gap-3 sm:gap-[14px] mb-6 pb-6 border-b border-[#1f1f23]">
-                  <img
-                    className="w-20 h-20 sm:w-[90px] sm:h-[90px] object-cover rounded-[12px] border border-zinc-800 shrink-0"
-                    src={thumb(media.thumbnail)}
-                    alt={media.title}
-                    onError={(e) => {
-                      e.target.src =
-                        "https://placehold.co/90x90/18181b/34d399?text=No+Thumb";
-                    }}
-                  />
-                  <div className="flex-1 overflow-hidden">
-                    <p className="font-syne text-[0.95rem] font-bold leading-[1.4] line-clamp-2 mb-[6px]">
-                      {media.title}
-                    </p>
-                    {(media.uploader || media.artist) && (
-                      <p className="text-[0.78rem] text-zinc-600 mb-1">
-                        🎤 {media.uploader || media.artist}
-                      </p>
-                    )}
-                    {media.duration && (
-                      <span className="inline-block bg-zinc-900 border border-zinc-800 rounded-[6px] py-[2px] px-[8px] text-[0.75rem] text-blue-400">
-                        ⏱ {formatDuration(media.duration)}
-                      </span>
-                    )}
-                  </div>
-                </div>
+          <button
 
-                {/* FORMATS */}
-                <p className="text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-zinc-700 mb-[10px]">
-                  Choose Format
+            onClick={getInfo}
+
+            disabled={loading}
+
+            className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 transition-all rounded-2xl py-4 font-semibold flex items-center justify-center gap-2"
+          >
+
+            {loading ? (
+              <>
+                <FiLoader className="animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                Get Download Links
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* ==========================================
+            ✅ RESULT
+        ========================================== */}
+        {video && (
+
+          <div className="mt-8 border-t border-zinc-800 pt-8">
+
+            {/* ==========================================
+                ✅ THUMBNAIL
+            ========================================== */}
+            <div className="flex flex-col sm:flex-row gap-5 mb-6">
+
+              <img
+
+                src={
+                  video.thumbnail
+                }
+
+                alt={
+                  video.title
+                }
+
+                className="w-full sm:w-44 rounded-2xl border border-zinc-800 object-cover"
+              />
+
+              <div className="flex-1">
+
+                <h2 className="font-bold text-lg line-clamp-2">
+
+                  {video.title}
+                </h2>
+
+                <p className="text-emerald-400 mt-2 text-sm">
+
+                  Ready to download ✅
                 </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-[10px]">
-                  {media.formats.map((f, i) => {
-                    const formatIdentifier = tab === 'music' ? f.format_id : f.height;
-                    const isThisOneDownloading = activelyDownloadingFormats.includes(formatIdentifier);
-
-                    return (
-                      <button
-                        key={i}
-                        className="w-full bg-zinc-900 border border-zinc-800 rounded-[16px] p-[14px] flex items-center justify-between cursor-pointer transition-all text-left font-sans text-zinc-50 hover:border-blue-500 hover:bg-blue-900/20 hover:-translate-y-px active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                        disabled={isThisOneDownloading}
-                        aria-label={`Download ${f.ext} format`}
-                        onClick={() =>
-                          handleDownload(f, tab === "music")
-                        }
-                      >
-                        <div>
-                          <p className="font-syne text-[1rem] font-extrabold uppercase text-blue-400 leading-none mb-[3px]">
-                            {f.ext}
-                          </p>
-
-                          {/* Music */}
-                          {tab === "music" && (
-                            <>
-                              <p className="text-[0.8rem] font-semibold text-zinc-50">
-                                {f.bitrate} kbps
-                              </p>
-                              <p className="text-[0.72rem] text-zinc-600 mt-[2px]">
-                                {f.size}
-                              </p>
-                            </>
-                          )}
-
-                          {/* Video */}
-                          {tab === "video" && (
-                            <>
-                              <p className="text-[0.8rem] font-semibold text-zinc-50">
-                                {f.quality}
-                              </p>
-                              <p className="text-[0.7rem] text-zinc-400">
-                                {f.label}
-                              </p>
-                              <p className="text-[0.72rem] text-zinc-600 mt-[2px]">
-                                {f.size}
-                              </p>
-                            </>
-                          )}
-                        </div>
-
-                        <div className="text-blue-400 text-[1.1rem] flex-shrink-0">
-                          {isThisOneDownloading ? (
-                            <FiLoader className="animate-spin" />
-                          ) : (
-                            <FiDownload />
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
-            )
-          )}
+            </div>
 
-          {/* ==========================================
-              FOOTER
-          ========================================== */}
-          <p className="text-center text-[0.72rem] text-zinc-800 mt-6">
-            Built with React + Node.js 💚
-          </p>
+            {/* ==========================================
+                ✅ FORMATS
+            ========================================== */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+              {video.formats.map(
+                (f, i) => (
+
+                  <button
+
+                    key={i}
+
+                    disabled={
+                      downloading
+                    }
+
+                    onClick={() =>
+                      handleDownload(
+                        f.format_id
+                      )
+                    }
+
+                    className="bg-zinc-950 hover:bg-zinc-800 disabled:opacity-60 border border-zinc-800 hover:border-emerald-500 rounded-2xl p-4 flex items-center justify-between transition-all"
+                  >
+
+                    {/* LEFT */}
+                    <div className="text-left">
+
+                      <h3 className="font-bold uppercase">
+
+                        {f.ext}
+                      </h3>
+
+                      <p className="text-xs text-zinc-400">
+
+                        {f.bitrate}
+                        kbps
+                      </p>
+
+                      <p className="text-xs text-zinc-500">
+
+                        {f.size}
+                      </p>
+                    </div>
+
+                    {/* RIGHT */}
+                    <div className="text-emerald-400 text-xl">
+
+                      {downloading ? (
+
+                        <FiLoader className="animate-spin" />
+
+                      ) : (
+
+                        <FiDownload />
+                      )}
+                    </div>
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==========================================
+            ✅ FOOTER
+        ========================================== */}
+        <div className="mt-8 text-center text-xs text-zinc-500">
+
+          Built with React + Node.js 💚
         </div>
       </div>
     </>
