@@ -195,24 +195,29 @@ export default function Hero() {
        setMusicData(null);
        setVideoData(null);
 
-      const [musicRes, videoRes] = await Promise.allSettled([
-        axios.post(`${API}/music/info`, { url }, { 
-          timeout: 30000, 
-          headers: { "ngrok-skip-browser-warning": "true" } 
+      const requests = [
+        axios.post(`${API}/music/info`, { url }, {
+          timeout: 30000,
+          headers: { "ngrok-skip-browser-warning": "true" }
         }),
-        axios.post(`${API}/video/info`, { url }, { 
-          timeout: 30000, 
-          headers: { "ngrok-skip-browser-warning": "true" } 
-        }),
-      ]);
+      ];
+      if (!isSoundcloud) {
+        requests.push(
+          axios.post(`${API}/video/info`, { url }, {
+            timeout: 30000,
+            headers: { "ngrok-skip-browser-warning": "true" }
+          })
+        );
+      }
+
+      const [musicRes, videoRes] = await Promise.allSettled(requests);
 
       if (musicRes.status === "fulfilled") setMusicData(musicRes.value.data);
-      if (videoRes.status === "fulfilled") setVideoData(videoRes.value.data);
+      if (videoRes && videoRes.status === "fulfilled") setVideoData(videoRes.value.data);
 
-      if (
-        musicRes.status === "rejected" &&
-        videoRes.status === "rejected"
-      ) {
+      const musicFailed = musicRes.status === "rejected";
+      const videoFailed = !videoRes || videoRes.status === "rejected";
+      if (musicFailed && (isSoundcloud || videoFailed)) {
         toast.error("Failed to fetch ❌");
       }
 
@@ -221,7 +226,7 @@ export default function Hero() {
     } finally {
       setLoading(false);
     }
-  }, [url]);
+  }, [url, isSoundcloud]);
 
   // ==========================================
   // ✅ HANDLE DOWNLOAD (MUSIC & VIDEO)
