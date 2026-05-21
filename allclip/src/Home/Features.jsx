@@ -3,37 +3,89 @@ import { FiServer, FiPauseCircle, FiXCircle, FiShield, FiStar, FiGlobe } from 'r
 
 const Features = () => {
   const features = [
-    { icon: <FiServer className="text-blue-500 mb-4" size={32} />, title: "Chunk-by-Chunk Streaming", description: "Uses the native fetch API to download media in byte-chunks rather than loading massive files into RAM." },
-    { icon: <FiPauseCircle className="text-blue-500 mb-4" size={32} />, title: "Flawless Pause & Resume", description: "Holds TCP connections open and uses Byte-Range requests to perfectly resume dropped downloads." },
-    { icon: <FiXCircle className="text-blue-500 mb-4" size={32} />, title: "Immediate Cancellation", description: "Instantly kill network requests via AbortController to free up your bandwidth on the fly." },
-    { icon: <FiShield className="text-blue-500 mb-4" size={32} />, title: "Memory Safe Assembly", description: "Actively manages Blob objects to prevent memory leaks and browser crashes during large downloads." },
-    { icon: <FiStar className="text-blue-500 mb-4" size={32} />, title: "Dynamic UI Animations", description: "Beautiful CSS equalizer and shimmer animations for active audio and video extractions." },
-    { icon: <FiGlobe className="text-blue-500 mb-4" size={32} />, title: "Global Download Manager", description: "Track all active, paused, and completed downloads globally using a responsive navigation bar." }
+    {
+      Icon: FiServer,
+      title: "Handles Big Files",
+      description: "Downloads large videos in small pieces, so your browser doesn't slow down or run out of memory.",
+      iconColor: "text-indigo-400",
+      iconBg: "bg-indigo-500/10",
+    },
+    {
+      Icon: FiPauseCircle,
+      title: "Pause & Resume",
+      description: "Pause a download anytime and pick it back up later — even after closing the tab.",
+      iconColor: "text-amber-400",
+      iconBg: "bg-amber-500/10",
+    },
+    {
+      Icon: FiXCircle,
+      title: "Cancel Instantly",
+      description: "Hit cancel and the download stops right away. No waiting, no stuck progress bars.",
+      iconColor: "text-rose-400",
+      iconBg: "bg-rose-500/10",
+    },
+    {
+      Icon: FiShield,
+      title: "Won't Crash Your Browser",
+      description: "Built to handle hours of video and huge audio files without freezing or eating up your RAM.",
+      iconColor: "text-emerald-400",
+      iconBg: "bg-emerald-500/10",
+    },
+    {
+      Icon: FiStar,
+      title: "Live Progress",
+      description: "See exactly what's happening with smooth animations for audio bars and video downloads.",
+      iconColor: "text-fuchsia-400",
+      iconBg: "bg-fuchsia-500/10",
+    },
+    {
+      Icon: FiGlobe,
+      title: "All Your Downloads in One Place",
+      description: "Check active, paused, and finished downloads from a single panel at the top of the page.",
+      iconColor: "text-cyan-400",
+      iconBg: "bg-cyan-500/10",
+    }
   ];
 
   return (
-    <div id="features" className="max-w-6xl mx-auto px-4 sm:px-8 py-16 md:py-20">
-      <div className="text-center mb-16">
-        <h2 className="text-3xl md:text-5xl font-black text-white mb-4 tracking-tight">Under the <span className="text-blue-500">Hood</span></h2>
-        <p className="text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base">
-          Not just another basic downloader. AllClip is engineered with professional-grade network controls right in your browser.
+    <div id="features" className="max-w-6xl mx-auto px-6 sm:px-8 py-20 md:py-28 font-sans">
+
+      {/* Header Section */}
+      <div className="text-center mb-16 md:mb-20">
+        <h2 className="text-3xl md:text-5xl font-semibold text-transparent bg-clip-text bg-gradient-to-b from-white to-white/70 mb-6 tracking-tight">
+          Under the <span className="text-blue-500">Hood</span>
+        </h2>
+        <p className="text-slate-400 max-w-2xl mx-auto text-base md:text-lg leading-relaxed font-light">
+          AllClip handles the boring stuff — big files, dropped connections, browser limits — so downloading just works.
         </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {features.map((feature, index) => (
-          <div key={index} className="bg-[#111113]/80 border border-[#1f1f23] p-6 sm:p-8 rounded-3xl hover:bg-blue-900/10 hover:border-blue-500/30 transition-all group shadow-lg">
-            <div className="transform group-hover:scale-110 group-hover:-translate-y-1 transition-all origin-left duration-300">
-              {feature.icon}
+
+      {/* Grid Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {features.map((feature, index) => {
+          const { Icon, title, description, iconColor, iconBg } = feature;
+
+          return (
+            <div
+              key={index}
+              className="bg-white/2 border border-white/4 p-8 rounded-3xl backdrop-blur-sm"
+            >
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 ${iconBg}`}>
+                <Icon className={iconColor} size={26} strokeWidth={2} />
+              </div>
+
+              <h3 className="text-lg font-medium text-slate-100 mb-3 tracking-wide">
+                {title}
+              </h3>
+              <p className="text-slate-400 leading-relaxed text-sm font-light">
+                {description}
+              </p>
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">{feature.title}</h3>
-            <p className="text-zinc-400 leading-relaxed text-sm">
-              {feature.description}
-            </p>
-          </div>
-        ))}
+          );
+        })}
       </div>
+
     </div>
   );
 };
-
 export default Features;

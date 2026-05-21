@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  PlayCircle, 
-  Link2, 
-  Loader2, 
-  Download, 
-  CheckCircle, 
-  RefreshCw, 
-  Film, 
-  Music 
-} from 'lucide-react';
+import {
+  FiZap,
+  FiArrowRight,
+  FiLink2,
+  FiLoader,
+  FiVideo,
+  FiMusic,
+  FiCheck,
+  FiRotateCcw
+} from 'react-icons/fi';
 
 const Working = () => {
   // Step states: 0: Idle, 1: Pasting, 2: Loading, 3: Options, 4: Downloading, 5: Success
@@ -29,28 +29,26 @@ const Working = () => {
       i++;
       if (i === demoUrl.length) {
         clearInterval(typingInterval);
-        setTimeout(() => setStep(2), 600); // Move to loading state after typing
+        setTimeout(() => setStep(2), 600);
       }
-    }, 40); // Speed of typing
+    }, 40);
   };
 
-  // Handle auto-transitions for loading and downloading
+  // Handle auto-transitions
   useEffect(() => {
     if (step === 2) {
-      // Simulate fetching video metadata (takes 2 seconds)
       const timer = setTimeout(() => setStep(3), 2000);
       return () => clearTimeout(timer);
     }
     if (step === 4) {
-      // Simulate download progress bar
       const interval = setInterval(() => {
         setProgress((prev) => {
           if (prev >= 100) {
             clearInterval(interval);
-            setTimeout(() => setStep(5), 500); // Move to success state
+            setTimeout(() => setStep(5), 500);
             return 100;
           }
-          return prev + Math.floor(Math.random() * 10) + 2; // Random jumps for realism
+          return prev + Math.floor(Math.random() * 10) + 2;
         });
       }, 150);
       return () => clearInterval(interval);
@@ -59,7 +57,7 @@ const Working = () => {
 
   const handleDownloadClick = (format) => {
     setSelectedFormat(format);
-    setStep(4); // Start downloading
+    setStep(4);
   };
 
   const resetDemo = () => {
@@ -70,60 +68,63 @@ const Working = () => {
   };
 
   return (
-    <div className="bg-[#0b1121] py-16 md:py-24 font-sans text-white border-t border-slate-800/50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-8">
+    <div className="relative bg-[#040713] py-24 md:py-32 font-sans text-slate-200 overflow-hidden">
+      
+      {/* Soft Ambient Light Effects */}
+      <div className="absolute top-[20%] left-[10%] w-[500px] h-[400px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none mix-blend-screen" />
+      <div className="absolute bottom-[-10%] right-[10%] w-[400px] h-[300px] bg-indigo-500/5 rounded-full blur-[100px] pointer-events-none mix-blend-screen" />
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-8">
         
         {/* Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-4">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-semibold tracking-tighter mb-5 text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60">
             See it in <span className="text-blue-500">Action</span>
           </h2>
-          <p className="text-slate-400 text-lg">
+          <p className="text-slate-400 text-lg font-light">
             Experience the extraction process right here. No real files will be downloaded.
           </p>
         </div>
 
-        {/* Demo Container */}
-        <div className="bg-gradient-to-br from-[#111827] to-[#0d1529] border border-slate-700/50 rounded-3xl p-5 sm:p-8 md:p-12 shadow-[0_0_50px_rgba(37,99,235,0.05)] relative overflow-hidden min-h-[350px] sm:min-h-[400px] flex flex-col justify-center">
+        {/* Demo Window (Glassmorphism Card) */}
+        <div className="bg-white/[0.02] border border-white/[0.04] backdrop-blur-xl rounded-[2rem] p-6 sm:p-10 md:p-14 shadow-2xl relative min-h-[380px] sm:min-h-[420px] flex flex-col justify-center transition-all duration-500">
           
-          {/* Background Glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-32 bg-blue-500/10 blur-[100px] pointer-events-none"></div>
-
           {/* STEP 0: IDLE */}
           {step === 0 && (
-            <div className="text-center animate-in fade-in zoom-in duration-500">
-              <div className="w-20 h-20 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(37,99,235,0.2)]">
-                <PlayCircle size={40} className="text-blue-500 ml-1" />
+            <div className="text-center animate-in fade-in zoom-in-95 duration-500 ease-out flex flex-col items-center">
+              <div className="w-20 h-20 bg-blue-600/10 rounded-2xl border border-blue-500/10 rounded-2xl border border-blue-500/20 flex items-center justify-center mb-8">
+                <FiZap size={32} className="text-white-400" strokeWidth={1.75} />
               </div>
-              <h3 className="text-2xl font-bold mb-6">Ready to test the engine?</h3>
-              <button 
+              <h3 className="text-2xl font-medium mb-8 tracking-tight text-white">Ready to test the engine?</h3>
+              <button
                 onClick={startDemo}
-                className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-10 rounded-xl transition-all shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:scale-105 active:scale-95"
+                className="group flex items-center gap-3 bg-white text-[#040713] font-medium py-3 px-8 rounded-xl transition-all duration-300 hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98]"
               >
                 Start Interactive Demo
+                <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
               </button>
             </div>
           )}
 
-          {/* SHARED INPUT BOX (Visible in Step 1 to 5) */}
+          {/* SHARED INPUT BOX (Steps 1-5) */}
           {step > 0 && (
-            <div className="w-full max-w-2xl mx-auto mb-8 animate-in slide-in-from-bottom-4 duration-500 relative z-10">
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Link2 className="text-slate-400" size={20} />
+            <div className="w-full max-w-2xl mx-auto mb-10 animate-in slide-in-from-bottom-8 duration-500 fade-in ease-out relative z-10">
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                  <FiLink2 className="text-slate-500 group-focus-within:text-blue-400 transition-colors" size={18} />
                 </div>
                 <input 
                   type="text" 
                   value={url}
                   readOnly
                   placeholder="Paste your video or audio link here..."
-                  className="w-full bg-[#1e293b]/80 border border-slate-600 text-white rounded-xl pl-12 pr-4 py-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono text-sm shadow-inner"
+                  className="w-full bg-[#040713]/50 border border-white/[0.08] text-slate-300 rounded-2xl pl-12 pr-12 py-4 focus:outline-none focus:border-blue-500/50 focus:bg-white/[0.02] transition-all font-mono text-sm tracking-wide shadow-inner"
                 />
                 
-                {/* Loader Indicator inside input */}
+                {/* Spinner inside input */}
                 {step === 2 && (
-                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center">
-                    <Loader2 className="text-blue-400 animate-spin" size={20} />
+                  <div className="absolute inset-y-0 right-0 pr-5 flex items-center">
+                    <FiLoader className="text-blue-400 animate-spin" size={18} />
                   </div>
                 )}
               </div>
@@ -132,61 +133,70 @@ const Working = () => {
 
           {/* STEP 2: LOADING METADATA */}
           {step === 2 && (
-            <div className="text-center animate-in fade-in duration-300">
-              <p className="text-slate-400 font-medium flex items-center justify-center gap-2">
-                Bypassing platform restrictions & fetching formats...
+            <div className="text-center animate-in fade-in duration-500">
+              <p className="text-slate-400 text-sm font-light tracking-wide flex items-center justify-center gap-2">
+               Fetching metadata & fetching formats...
               </p>
             </div>
           )}
 
-          {/* STEP 3: OPTIONS SELECTION */}
+          {/* STEP 3: FORMAT OPTIONS */}
           {step === 3 && (
-            <div className="w-full max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 animate-in slide-in-from-bottom-4 duration-500">
+            <div className="w-full max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 animate-in slide-in-from-bottom-8 fade-in duration-500 ease-out">
+              
+              {/* Video Option Card */}
               <button 
                 onClick={() => handleDownloadClick('video')}
-                className="bg-slate-800/50 hover:bg-blue-900/40 border border-slate-700 hover:border-blue-500/50 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all group"
+                className="group bg-[#040713]/40 border border-white/[0.05] hover:bg-indigo-500/[0.03] hover:border-indigo-500/30 p-6 rounded-3xl flex flex-col items-center justify-center gap-4 transition-all duration-300"
               >
-                <Film size={32} className="text-blue-400 group-hover:scale-110 transition-transform" />
+                <div className="w-14 h-14 bg-indigo-500/10 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:-translate-y-1 transition-all duration-500 ease-out">
+                  <FiVideo size={24} className="text-indigo-400" />
+                </div>
                 <div className="text-center">
-                  <p className="font-bold text-white mb-1">1080p Video (MP4)</p>
-                  <p className="text-xs text-slate-400">Includes audio • ~45 MB</p>
+                  <p className="font-medium text-slate-200 mb-1">1080p Video (MP4)</p>
+                  <p className="text-xs text-slate-500 font-light">Includes audio • ~45 MB</p>
                 </div>
               </button>
               
+              {/* Audio Option Card */}
               <button 
                 onClick={() => handleDownloadClick('audio')}
-                className="bg-slate-800/50 hover:bg-cyan-900/40 border border-slate-700 hover:border-cyan-500/50 p-6 rounded-2xl flex flex-col items-center justify-center gap-3 transition-all group"
+                className="group bg-[#040713]/40 border border-white/[0.05] hover:bg-fuchsia-500/[0.03] hover:border-fuchsia-500/30 p-6 rounded-3xl flex flex-col items-center justify-center gap-4 transition-all duration-300"
               >
-                <Music size={32} className="text-cyan-400 group-hover:scale-110 transition-transform" />
+                <div className="w-14 h-14 bg-fuchsia-500/10 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:-translate-y-1 transition-all duration-500 ease-out">
+                  <FiMusic size={24} className="text-fuchsia-400" />
+                </div>
                 <div className="text-center">
-                  <p className="font-bold text-white mb-1">Lossless Audio (MP3)</p>
-                  <p className="text-xs text-slate-400">320kbps • ~5.2 MB</p>
+                  <p className="font-medium text-slate-200 mb-1">Lossless Audio (MP3)</p>
+                  <p className="text-xs text-slate-500 font-light">320kbps • ~5.2 MB</p>
                 </div>
               </button>
+
             </div>
           )}
 
           {/* STEP 4: DOWNLOADING */}
           {step === 4 && (
-            <div className="w-full max-w-2xl mx-auto animate-in fade-in duration-300">
-              <div className="bg-slate-800/50 border border-slate-700 p-6 rounded-2xl">
-                <div className="flex justify-between items-center mb-4">
+            <div className="w-full max-w-xl mx-auto animate-in fade-in zoom-in-95 duration-300">
+              <div className="bg-[#040713]/40 border border-white/[0.05] p-8 rounded-3xl backdrop-blur-md">
+                <div className="flex justify-between items-center mb-6">
                   <div className="flex items-center gap-3">
-                    {selectedFormat === 'video' ? <Film className="text-blue-400" size={20}/> : <Music className="text-cyan-400" size={20}/>}
-                    <span className="font-medium">
+                    <div className={`p-2 rounded-lg ${selectedFormat === 'video' ? 'bg-indigo-500/10 text-indigo-400' : 'bg-fuchsia-500/10 text-fuchsia-400'}`}>
+                      {selectedFormat === 'video' ? <FiVideo size={16}/> : <FiMusic size={16}/>}
+                    </div>
+                    <span className="font-medium text-slate-300 text-sm tracking-wide">
                       Extracting {selectedFormat === 'video' ? 'Video' : 'Audio'} Chunks...
                     </span>
                   </div>
-                  <span className="font-mono text-blue-400 font-bold">{progress}%</span>
+                  <span className="font-mono text-sm text-slate-400">{progress}%</span>
                 </div>
                 
-                {/* Progress Bar Track */}
-                <div className="w-full h-3 bg-[#0b1121] rounded-full overflow-hidden border border-slate-700/50">
-                  {/* Progress Bar Fill */}
+                {/* Ultra-minimal Progress Track */}
+                <div className="w-full h-1.5 bg-white/[0.05] rounded-full overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-200 ease-out shadow-[0_0_10px_rgba(59,130,246,0.8)]"
+                    className={`h-full rounded-full transition-all duration-200 ease-out ${selectedFormat === 'video' ? 'bg-indigo-500' : 'bg-fuchsia-500'}`}
                     style={{ width: `${progress}%` }}
-                  ></div>
+                  />
                 </div>
               </div>
             </div>
@@ -194,20 +204,20 @@ const Working = () => {
 
           {/* STEP 5: SUCCESS & RESET */}
           {step === 5 && (
-            <div className="text-center animate-in zoom-in duration-500">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/20 rounded-full mb-4">
-                <CheckCircle size={32} className="text-emerald-400" />
+            <div className="text-center animate-in zoom-in-95 duration-500 ease-out flex flex-col items-center">
+              <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6 border border-emerald-500/20">
+                <FiCheck size={30} className="text-emerald-400" strokeWidth={2.5} />
               </div>
-              <h3 className="text-2xl font-bold text-white mb-2">Extraction Complete!</h3>
-              <p className="text-slate-400 mb-8">
-                Your Blob memory object is ready. (Simulated)
+              <h3 className="text-xl font-medium text-white mb-2 tracking-tight">Extraction Complete!</h3>
+              <p className="text-slate-400 text-sm font-light mb-8">
+                Your file is ready to save to disk.
               </p>
               
               <button 
                 onClick={resetDemo}
-                className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-medium py-3 px-6 rounded-xl inline-flex items-center gap-2 transition-all"
+                className="group text-sm bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.05] text-slate-300 py-2.5 px-6 rounded-xl inline-flex items-center gap-2 transition-all duration-300"
               >
-                <RefreshCw size={18} />
+                <FiRotateCcw size={14} className="group-hover:-rotate-180 transition-transform duration-500 ease-out" />
                 Reset Demo
               </button>
             </div>

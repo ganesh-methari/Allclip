@@ -1,110 +1,226 @@
-import React, { useState } from 'react';
-import { Search, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { 
-  FaYoutube, 
-  FaInstagram, 
-  FaTwitter, 
-  FaFacebookF, 
+import React, { useState } from "react";
+import { Search } from "lucide-react";
+
+import {
+  FaYoutube,
+  FaInstagram,
+  FaTwitter,
+  FaFacebookF,
   FaRedditAlien,
   FaVimeoV,
   FaSoundcloud,
   FaTwitch,
-  FaPinterestP
-} from 'react-icons/fa';
+  FaPinterestP,
+} from "react-icons/fa";
 
-const SupportedSites = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+const platforms = [
+  {
+    name: "YouTube",
+    icon: <FaYoutube />,
+    color: "#FF0000",
+    quality: "Up to 4K",
+    badges: ["Video", "Audio", "Subs"],
+  },
+  {
+    name: "Instagram",
+    icon: <FaInstagram />,
+    color: "#E4405F",
+    quality: "Up to 1080p",
+    badges: ["Video", "Audio", "Stories"],
+  },
+  {
+    name: "Twitter / X",
+    icon: <FaTwitter />,
+    color: "#1DA1F2",
+    quality: "HD Available",
+    badges: ["Video", "GIF"],
+  },
+  {
+    name: "Facebook",
+    icon: <FaFacebookF />,
+    color: "#1877F2",
+    quality: "Up to HD",
+    badges: ["Video", "Audio"],
+  },
+  {
+    name: "Reddit",
+    icon: <FaRedditAlien />,
+    color: "#FF4500",
+    quality: "HD Supported",
+    badges: ["Video", "Audio"],
+  },
+  {
+    name: "Pinterest",
+    icon: <FaPinterestP />,
+    color: "#E60023",
+    quality: "Up to HD",
+    badges: ["Pins", "Video"],
+  },
+  {
+    name: "Vimeo",
+    icon: <FaVimeoV />,
+    color: "#19B7EA",
+    quality: "Up to 4K",
+    badges: ["Video", "Audio"],
+  },
+  {
+    name: "SoundCloud",
+    icon: <FaSoundcloud />,
+    color: "#FF7700",
+    quality: "320kbps",
+    badges: ["Audio", "Playlist"],
+  },
+  {
+    name: "Twitch",
+    icon: <FaTwitch />,
+    color: "#9146FF",
+    quality: "Up to 1080p",
+    badges: ["Clips", "VODs"],
+  },
+];
 
-  const platforms = [
-    { name: "YouTube", icon: <FaYoutube size={40} />, color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20", type: "Video & Audio", status: "Active" },
-    { name: "Instagram", icon: <FaInstagram size={40} />, color: "text-pink-500", bg: "bg-pink-500/10", border: "border-pink-500/20", type: "Video, Reels & Audio", status: "Active" },
-    { name: "X (Twitter)", icon: <FaTwitter size={40} />, color: "text-blue-400", bg: "bg-blue-400/10", border: "border-blue-400/20", type: "Video & GIF", status: "Active" },
-    { name: "Facebook", icon: <FaFacebookF size={40} />, color: "text-blue-600", bg: "bg-blue-600/10", border: "border-blue-600/20", type: "Video & Audio", status: "Active" },
-    { name: "Vimeo", icon: <FaVimeoV size={40} />, color: "text-sky-400", bg: "bg-sky-400/10", border: "border-sky-400/20", type: "Video Only", status: "Active" },
-    { name: "Reddit", icon: <FaRedditAlien size={40} />, color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20", type: "Video Only", status: "Active" },
-    { name: "SoundCloud", icon: <FaSoundcloud size={40} />, color: "text-orange-400", bg: "bg-orange-400/10", border: "border-orange-400/20", type: "Audio Only", status: "Active" },
-    { name: "Twitch", icon: <FaTwitch size={40} />, color: "text-purple-500", bg: "bg-purple-500/10", border: "border-purple-500/20", type: "Video & Clips", status: "Active" },
-    { name: "Pinterest", icon: <FaPinterestP size={40} />, color: "text-red-600", bg: "bg-red-600/10", border: "border-red-600/20", type: "Video & GIF", status: "Active" }
-  ];
+export default function PlatformsPage() {
+  const [search, setSearch] = useState("");
 
-  // Search Filter Logic
-  const filteredPlatforms = platforms.filter(p => 
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filtered = platforms.filter((item) =>
+    item.name.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <div className="min-h-screen bg-[#0b1121] font-sans text-white pt-24 md:pt-32 pb-16 md:pb-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        
-        {/* Page Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-6">
-            Supported <span className="text-blue-500">Sites</span>
-          </h1>
-          <p className="text-slate-400 text-lg leading-relaxed mb-10">
-            AllClip seamlessly extracts media from the most popular networks. Search below to see what formats we support for your favorite platform.
+    <div className="min-h-screen bg-black text-white">
+
+      <div className="max-w-6xl mx-auto px-6 py-24">
+
+        {/* heading */}
+        <div className="mb-14">
+
+          <p className="text-zinc-500 text-sm font-mono mb-4">
+            // supported platforms
           </p>
 
-          {/* Search Bar */}
-          <div className="relative max-w-xl mx-auto">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search className="text-slate-500" size={20} />
-            </div>
-            <input 
-              type="text" 
-              placeholder="Search for a platform (e.g., YouTube, TikTok)..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#111827] border border-slate-700 text-white rounded-2xl pl-12 pr-4 py-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-xl"
-            />
-          </div>
+          <h1 className="text-5xl font-semibold tracking-tight mb-5">
+            Sites we pull from.
+          </h1>
+
+          <p className="text-zinc-400 text-lg max-w-2xl leading-relaxed">
+            Paste a link from one of these platforms and we'll try to fetch the
+            highest quality version available.
+          </p>
         </div>
 
-        {/* Platforms Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredPlatforms.map((platform, index) => (
-            <div 
-              key={index} 
-              className="bg-[#111827] hover:bg-slate-800/80 border border-slate-800 hover:border-slate-600 rounded-3xl p-6 transition-all duration-300 group cursor-pointer"
+        {/* search */}
+        <div className="relative mb-14 max-w-xl">
+
+          <Search
+            size={18}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+          />
+
+          <input
+            type="text"
+            placeholder="filter the list"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="
+              w-full
+              bg-[#0d0d0d]
+              border border-zinc-800
+              rounded-2xl
+              pl-12
+              pr-4
+              py-4
+              text-white
+              placeholder:text-zinc-500
+              focus:outline-none
+              focus:border-zinc-700
+              transition-all
+            "
+          />
+        </div>
+
+        {/* grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+          {filtered.map((item) => (
+            <div
+              key={item.name}
+              className="
+                bg-[#0d0d0d]
+                border border-zinc-800
+                rounded-3xl
+                p-6
+                hover:border-zinc-700
+                transition-all duration-300
+              "
             >
-              <div className="flex items-start justify-between mb-8">
-                {/* Brand Logo inside a colored box */}
-                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${platform.bg} ${platform.border} border`}>
-                  <div className={`${platform.color} transform group-hover:scale-110 transition-transform duration-300`}>
-                    {platform.icon}
+
+              {/* top */}
+              <div className="flex items-start justify-between mb-6">
+
+                <div
+                  className="
+                    w-14
+                    h-14
+                    rounded-2xl
+                    flex
+                    items-center
+                    justify-center
+                  "
+                  style={{
+                    background: `${item.color}15`,
+                    color: item.color,
+                  }}
+                >
+                  <div className="text-2xl">
+                    {item.icon}
                   </div>
                 </div>
-                
-                {/* Active Status Pill */}
-                <div className="flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-medium border border-emerald-500/20">
-                  <CheckCircle2 size={12} />
-                  {platform.status}
-                </div>
+
+                <span className="text-xs text-zinc-500">
+                  {item.quality}
+                </span>
+
               </div>
 
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-2">{platform.name}</h3>
-                <p className="text-slate-400 text-sm mb-6">{platform.type}</p>
-                
-                <div className="flex items-center text-blue-400 text-sm font-medium group-hover:text-blue-300 transition-colors">
-                  Try it out <ArrowRight size={16} className="ml-2 transform group-hover:translate-x-1 transition-transform" />
-                </div>
+              {/* title */}
+              <h3 className="text-xl font-semibold mb-4">
+                {item.name}
+              </h3>
+
+              {/* badges */}
+              <div className="flex flex-wrap gap-2">
+
+                {item.badges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="
+                      text-xs
+                      px-3
+                      py-1.5
+                      rounded-full
+                      bg-[#161616]
+                      border border-zinc-800
+                      text-zinc-300
+                    "
+                  >
+                    {badge}
+                  </span>
+                ))}
+
               </div>
             </div>
           ))}
+
         </div>
 
-        {/* Empty State (If search yields no results) */}
-        {filteredPlatforms.length === 0 && (
-          <div className="text-center py-20">
-            <h3 className="text-2xl font-bold text-slate-300 mb-2">Platform not found</h3>
-            <p className="text-slate-500">We might support it! Paste the link in the downloader to test it out.</p>
+        {/* empty */}
+        {filtered.length === 0 && (
+          <div className="text-center py-20 text-zinc-500">
+            No platform found.
           </div>
         )}
 
       </div>
     </div>
   );
-};
-
-export default SupportedSites;
+}

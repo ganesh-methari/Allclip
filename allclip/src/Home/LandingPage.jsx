@@ -46,15 +46,15 @@ const TiltCard = () => {
         transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
         transition: rotate.x === 0 && rotate.y === 0 ? 'transform 0.5s ease-out' : 'transform 0.1s ease-out'
       }}
-      className="relative w-full max-w-[280px] sm:max-w-[320px] md:max-w-sm bg-[#111113]/80 backdrop-blur-xl border border-[#1f1f23] rounded-3xl p-4 sm:p-6 shadow-2xl z-10 transform-style-3d mx-auto mt-8 md:mt-0"
+      className="relative w-full max-w-70 sm:max-w-[320px] md:max-w-sm bg-[#111113]/80 backdrop-blur-xl border border-[#1f1f23] rounded-3xl p-4 sm:p-6 shadow-2xl z-10 transform-style-3d mx-auto mt-8 md:mt-0"
     >
-      <div className="absolute -left-4 sm:-left-12 top-10 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[40px]">
+      <div className="absolute -left-4 sm:-left-12 top-10 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-10">
         <FiZap size={16} className="text-yellow-500" /> Ultra Fast
       </div>
-      <div className="absolute -right-4 sm:-right-8 top-1/2 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[50px]">
+      <div className="absolute -right-4 sm:-right-8 top-1/2 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-12.5">
         <MdLocalFireDepartment size={16} className="text-orange-500" /> Trending
       </div>
-      <div className="absolute -right-2 sm:-right-4 bottom-16 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-[30px]">
+      <div className="absolute -right-2 sm:-right-4 bottom-16 bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 sm:py-2 px-3 sm:px-4 flex items-center gap-2 text-xs sm:text-sm text-white shadow-xl translate-z-7.5">
         <FiMusic size={16} className="text-purple-400" /> Lossless Audio
       </div>
 
@@ -66,7 +66,7 @@ const TiltCard = () => {
         <span className="bg-blue-500/20 text-blue-400 text-xs font-bold px-2 py-1 rounded">8K HDR</span>
       </div>
 
-      <div className="w-full h-32 bg-gradient-to-br from-zinc-800 to-[#09090b] rounded-xl flex items-center justify-center border border-zinc-700 mb-6 shadow-inner">
+      <div className="w-full h-32 bg-linear-to-br from-zinc-800 to-[#09090b] rounded-xl flex items-center justify-center border border-zinc-700 mb-6 shadow-inner">
         <FiPlay size={40} className="text-zinc-500 opacity-50" />
       </div>
 
@@ -120,7 +120,7 @@ const LandingPage = () => {
         <div className="space-y-6 md:space-y-8 z-10">
           {/* Eyebrow */}
           <div className="flex items-center space-x-4">
-            <div className="w-12 h-[2px] bg-blue-500"></div>
+            <div className="w-12 h-0.5 bg-blue-400"></div>
             <p className="text-blue-500 font-semibold tracking-[0.1em] sm:tracking-[0.2em] text-xs sm:text-sm uppercase">
               Universal Media Downloader
             </p>
@@ -135,7 +135,7 @@ const LandingPage = () => {
 
           {/* Subtitle */}
           <p className="text-zinc-400 text-base sm:text-lg md:text-xl max-w-md leading-relaxed">
-            Download videos and music from YouTube, Instagram, Facebook, X, SoundCloud, Twitch, Reddit, Pinterest, and more with blazing-fast speed.
+          Paste a link from YouTube, Instagram, SoundCloud, and more — get the video or audio in seconds.
           </p>
 
           {/* Buttons */}

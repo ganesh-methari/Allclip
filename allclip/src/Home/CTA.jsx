@@ -12,7 +12,7 @@ const CTA = () => {
           Clone the repository, set up your local environment, and see how TCP backpressure handles heavy media downloads.
         </p>
         <a 
-          href="https://github.com" 
+          href="https://github.com/ganesh-methari/AllClipFrontend" 
           target="_blank" 
           rel="noreferrer"
           className="bg-white text-[#09090b] hover:bg-zinc-200 font-bold py-4 px-8 rounded-xl inline-flex items-center gap-3 transition-all shadow-md"
