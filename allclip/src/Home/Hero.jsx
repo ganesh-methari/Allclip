@@ -25,7 +25,8 @@ const isLocal =
 
 const API = import.meta.env.VITE_API_URL || (isLocal
   ? `http://${window.location.hostname}:5000`
-  : "https://stiffly-sprung-fringe.ngrok-free.dev");
+  : "https://stiffly-sprung-fringe.ngrok-free.dev"
+);
 
 
 // ==========================================
