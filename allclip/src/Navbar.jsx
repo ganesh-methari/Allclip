@@ -234,10 +234,10 @@ const Navbar = () => {
                 `}
             </style>
 
-            {/* Overlay to catch clicks outside dropdown */}
+            {/* Invisible overlay — captures outside clicks without dimming the page (so the dropdown's own backdrop-filter stays visible) */}
             {showDownloads && (
-                <div 
-                    className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[2px] transition-all"
+                <div
+                    className="fixed inset-0 z-40"
                     onClick={() => setShowDownloads(false)}
                 />
             )}
@@ -314,11 +314,14 @@ const Navbar = () => {
 
                         {/* Downloads Dropdown */}
                         {showDownloads && (
-                            <div 
-                                className={`absolute top-[72px] left-4 right-4 md:top-14 md:left-auto md:right-0 md:w-[400px] rounded-2xl border shadow-2xl overflow-hidden backdrop-blur-xl transition-all origin-top-right animate-in fade-in zoom-in duration-200 z-50`}
+                            <div
+                                className={`absolute top-[72px] left-4 right-4 md:top-14 md:left-auto md:right-0 md:w-[400px] rounded-2xl border shadow-2xl overflow-hidden transition-all origin-top-right animate-in fade-in zoom-in duration-200 z-50`}
                                 style={{
-                                    backgroundColor: isDark ? 'rgba(26, 16, 51, 0.85)' : 'rgba(255, 255, 255, 0.9)', 
-                                    borderColor: currentColors.border 
+                                    backgroundColor: isDark ? 'rgba(12, 4, 20, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                                    backdropFilter: 'blur(40px) saturate(180%)',
+                                    WebkitBackdropFilter: 'blur(40px) saturate(180%)',
+                                    borderColor: currentColors.border,
+                                    isolation: 'isolate'
                                 }}
                             >
                                 {/* Dropdown Header */}
