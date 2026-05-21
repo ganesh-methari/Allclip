@@ -25,7 +25,7 @@ const isLocal =
 
 const API = isLocal
   ? `http://${window.location.hostname}:5000`
-  : "https://allclipbackend.onrender.com";
+  : "https://stiffly-sprung-fringe.ngrok-free.dev";
 
 
 // ==========================================
