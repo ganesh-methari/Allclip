@@ -434,11 +434,12 @@ export default function Hero() {
         position="bottom-center"
         toastOptions={{
           style: {
-            background: "rgba(24, 24, 27, 0.8)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-            color: "#fafafa",
-            border: "1px solid rgba(39, 39, 42, 0.5)",
+            background: "rgba(12, 4, 20, 0.75)",
+            backdropFilter: "blur(24px)",
+            WebkitBackdropFilter: "blur(24px)",
+            color: "#ffffff",
+            border: "1px solid rgba(255, 255, 255, 0.1)",
+            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4)",
             fontFamily: "inherit",
           },
         }}
@@ -446,19 +447,17 @@ export default function Hero() {
         {(t) => (
           <ToastBar toast={t}>
             {({ icon, message }) => (
-              <>
+              <div className="group flex items-center gap-1 w-full">
                 {icon}
                 {message}
-                {t.type !== "loading" && (
-                  <button
-                    onClick={() => toast.dismiss(t.id)}
-                    aria-label="Dismiss"
-                    className="ml-2 flex items-center justify-center w-6 h-6 rounded-full text-zinc-400 hover:text-zinc-50 hover:bg-white/10 transition-colors shrink-0"
-                  >
-                    <FiX size={14} />
-                  </button>
-                )}
-              </>
+                <button
+                  onClick={() => toast.dismiss(t.id)}
+                  aria-label="Dismiss"
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity ml-1 flex items-center justify-center w-5 h-5 rounded-full text-zinc-400 hover:text-zinc-50 hover:bg-white/10 shrink-0"
+                >
+                  <FiX size={12} />
+                </button>
+              </div>
             )}
           </ToastBar>
         )}

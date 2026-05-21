@@ -109,11 +109,11 @@ const TiltCard = () => {
 const LandingPage = () => {
   return (
     <div className="bg-[#09090b] font-sans text-white w-full">
-      <div className="relative min-h-[calc(100vh-75px)] flex items-center justify-center p-4 sm:p-8 py-16 overflow-hidden border-b border-[#1f1f23]">
-      
+      <div className="relative min-h-[calc(100vh-75px)] flex flex-col items-center justify-center px-4 sm:px-8 pt-16 pb-24 overflow-hidden border-b border-[#1f1f23]">
+
       {/* Main Container */}
-      <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
-        
+      <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center flex-1">
+
         {/* ======================= */}
         {/* LEFT COLUMN: TEXT & CTA */}
         {/* ======================= */}
@@ -161,16 +161,18 @@ const LandingPage = () => {
           <TiltCard />
         </div>
 
-        {/* SCROLL DOWN INDICATOR */}
-        <div 
-          onClick={() => document.getElementById('downloader')?.scrollIntoView({ behavior: 'smooth' })}
-          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer text-zinc-500 hover:text-blue-500 transition-colors animate-bounce z-50"
-        >
-          <span className="text-[10px] font-semibold tracking-widest uppercase">Scroll Down</span>
-          <FiArrowDown size={20} />
-        </div>
-
       </div>
+
+      {/* SCROLL DOWN INDICATOR — own row, won't overlap content */}
+      <button
+        type="button"
+        onClick={() => document.getElementById('downloader')?.scrollIntoView({ behavior: 'smooth' })}
+        className="mt-10 md:mt-12 flex flex-col items-center gap-2 cursor-pointer text-zinc-500 hover:text-blue-500 transition-colors animate-bounce z-10 bg-transparent border-0 p-0"
+        aria-label="Scroll to downloader"
+      >
+        <span className="text-[10px] font-semibold tracking-widest uppercase">Scroll Down</span>
+        <FiArrowDown size={20} />
+      </button>
     </div>
 
     {/* ======================= */}
