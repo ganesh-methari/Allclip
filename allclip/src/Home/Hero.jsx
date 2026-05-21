@@ -4,7 +4,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import axios from "axios";
-import toast, { Toaster } from "react-hot-toast";
+import toast, { Toaster, ToastBar } from "react-hot-toast";
 import {
   FiDownload,
   FiMusic,
@@ -266,6 +266,7 @@ export default function Hero() {
       const queryParams = new URLSearchParams({ url: targetUrl });
       if (isMusic) queryParams.append('format', formatIdentifier);
       else queryParams.append('height', formatIdentifier);
+      if (media?.title) queryParams.append('title', media.title);
 
       const headers = {};
       if (loadedBytes > 0) {
@@ -441,7 +442,27 @@ export default function Hero() {
             fontFamily: "inherit",
           },
         }}
-      />
+      >
+        {(t) => (
+          <ToastBar toast={t}>
+            {({ icon, message }) => (
+              <>
+                {icon}
+                {message}
+                {t.type !== "loading" && (
+                  <button
+                    onClick={() => toast.dismiss(t.id)}
+                    aria-label="Dismiss"
+                    className="ml-2 flex items-center justify-center w-6 h-6 rounded-full text-zinc-400 hover:text-zinc-50 hover:bg-white/10 transition-colors shrink-0"
+                  >
+                    <FiX size={14} />
+                  </button>
+                )}
+              </>
+            )}
+          </ToastBar>
+        )}
+      </Toaster>
 
       <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 font-sans text-zinc-50 bg-[#09090b] bg-[radial-gradient(ellipse_at_top,#0f172a_0%,#09090b_60%)]">
         <div className="w-full max-w-[560px] bg-[#111113] border border-[#1f1f23] rounded-[28px] p-6 sm:p-8 shadow-[0_32px_80px_rgba(0,0,0,0.6)]">

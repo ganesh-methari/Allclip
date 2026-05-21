@@ -21,6 +21,7 @@ const Navbar = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [showDownloads, setShowDownloads] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isHidden, setIsHidden] = useState(false);
     const lastScrollY = useRef(0);
     const { downloads, clearCompleted, handleStatusChange, cancelDownload } = useDownloads();
     const { isDark, colors, currentColors } = useTheme();
@@ -36,24 +37,39 @@ const Navbar = () => {
     const musicDownloads = downloads.filter(d => d.type === 'music');
     const videoDownloads = downloads.filter(d => d.type === 'video');
 
-    // Scroll listener for sticky glass effect
+    // Scroll listener — glass effect + hide on scroll down, show on scroll up
     useEffect(() => {
         const handleScroll = () => {
             const currentScrollY = window.scrollY;
-            
+            const scrollDiff = currentScrollY - lastScrollY.current;
+
             setIsScrolled(currentScrollY > 20);
-            
-            // Auto-close menus on significant scroll
-            if (Math.abs(currentScrollY - lastScrollY.current) > 30) {
-                setMenuOpen(false); // Auto-close mobile menu
-                setShowDownloads(false); // Auto-close downloads menu
+
+            // Hide on scroll down, show on scroll up — only past 80px
+            if (currentScrollY < 80) {
+                setIsHidden(false);
+            } else if (scrollDiff > 5) {
+                setIsHidden(true);
+            } else if (scrollDiff < -5) {
+                setIsHidden(false);
             }
-            
+
+            // Auto-close menus on significant scroll
+            if (Math.abs(scrollDiff) > 30) {
+                setMenuOpen(false);
+                setShowDownloads(false);
+            }
+
             lastScrollY.current = currentScrollY;
         };
-        window.addEventListener('scroll', handleScroll);
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    // Always show navbar when any menu is open
+    useEffect(() => {
+        if (menuOpen || showDownloads) setIsHidden(false);
+    }, [menuOpen, showDownloads]);
 
     const handleNavClick = (e, href) => {
         if (href.startsWith('#') && href.length > 1) {
@@ -226,13 +242,16 @@ const Navbar = () => {
                 />
             )}
 
-            <nav className={`px-4 sm:px-6 md:px-12 lg:px-24 xl:px-40 py-4 flex items-center justify-between sticky top-0 w-full z-50 transition-all duration-500
+            <nav className={`px-4 sm:px-6 md:px-12 lg:px-24 xl:px-40 py-4 flex items-center justify-between sticky top-0 w-full z-50
                 ${isScrolled ? 'backdrop-blur-xl shadow-2xl' : ''}
                 ${isDownloading ? 'border-b border-blue-500/30 shadow-[0_0_20px_rgba(59,130,246,0.15)]' : (isScrolled ? 'border-b' : 'border-b border-transparent')}
             `}
-            style={{ 
+            style={{
                 backgroundColor: isScrolled ? (isDark ? 'rgba(12, 4, 20, 0.75)' : 'rgba(255, 255, 255, 0.85)') : currentColors.bg,
-                borderColor: isDownloading ? '' : (isScrolled ? currentColors.border : 'transparent')
+                borderColor: isDownloading ? '' : (isScrolled ? currentColors.border : 'transparent'),
+                transform: isHidden ? 'translateY(-110%)' : 'translateY(0)',
+                transition: 'transform 0.3s ease, background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease',
+                willChange: 'transform',
             }}>
                 
                 {/* Brand Logo */}
