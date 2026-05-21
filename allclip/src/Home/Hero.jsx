@@ -23,17 +23,62 @@ const isLocal =
   window.location.hostname === "127.0.0.1" ||
   window.location.hostname.startsWith("192.168.");
 
-const API = isLocal
+const API = import.meta.env.VITE_API_URL || (isLocal
   ? `http://${window.location.hostname}:5000`
-  : "https://stiffly-sprung-fringe.ngrok-free.dev";
+  : "https://stiffly-sprung-fringe.ngrok-free.dev");
 
 
 // ==========================================
-// ✅ THUMBNAIL PROXY
+// ✅ THUMBNAIL COMPONENT (Bypasses ngrok warning)
 // ==========================================
-function thumb(url) {
-  if (!url) return "";
-  return `${API}/proxy/thumbnail?url=${encodeURIComponent(url)}`;
+function Thumbnail({ url, alt }) {
+  const [imgSrc, setImgSrc] = useState(null);
+  
+  useEffect(() => {
+    if (!url) return;
+    let isMounted = true;
+    let objectUrl = null;
+    
+    const fetchImage = async () => {
+      try {
+        const res = await fetch(`${API}/proxy/thumbnail?url=${encodeURIComponent(url)}`, {
+          headers: { "ngrok-skip-browser-warning": "true" }
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const newObjectUrl = URL.createObjectURL(blob);
+          if (isMounted) {
+            objectUrl = newObjectUrl;
+            setImgSrc(objectUrl);
+          } else {
+            URL.revokeObjectURL(newObjectUrl);
+          }
+        } else {
+          if (isMounted) setImgSrc("https://placehold.co/90x90/18181b/3b82f6?text=No+Thumb");
+        }
+      } catch (err) {
+        if (isMounted) setImgSrc("https://placehold.co/90x90/18181b/3b82f6?text=No+Thumb");
+      }
+    };
+    
+    fetchImage();
+    
+    return () => {
+      isMounted = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url]);
+
+  return (
+    <img
+      className="w-20 h-20 sm:w-[90px] sm:h-[90px] object-cover rounded-[12px] border border-zinc-800 shrink-0"
+      src={imgSrc || "https://placehold.co/90x90/18181b/3b82f6?text=Loading..."}
+      alt={alt}
+      onError={(e) => {
+        e.target.src = "https://placehold.co/90x90/18181b/3b82f6?text=No+Thumb";
+      }}
+    />
+  );
 }
 
 // ==========================================
@@ -150,8 +195,14 @@ export default function Hero() {
        setVideoData(null);
 
       const [musicRes, videoRes] = await Promise.allSettled([
-        axios.post(`${API}/music/info`, { url }, { timeout: 30000 }),
-        axios.post(`${API}/video/info`, { url }, { timeout: 30000 }),
+        axios.post(`${API}/music/info`, { url }, { 
+          timeout: 30000, 
+          headers: { "ngrok-skip-browser-warning": "true" } 
+        }),
+        axios.post(`${API}/video/info`, { url }, { 
+          timeout: 30000, 
+          headers: { "ngrok-skip-browser-warning": "true" } 
+        }),
       ]);
 
       if (musicRes.status === "fulfilled") setMusicData(musicRes.value.data);
@@ -222,7 +273,10 @@ export default function Hero() {
 
       const response = await fetch(`${API}${endpoint}?${queryParams.toString()}`, {
         signal: controller.signal,
-        headers
+        headers: {
+          ...headers,
+          "ngrok-skip-browser-warning": "true"
+        }
       });
 
       if (!response.ok) {
@@ -526,15 +580,7 @@ export default function Hero() {
               <div className="animate-fadeIn" aria-live="polite">
                 {/* MEDIA INFO */}
                 <div className="flex gap-3 sm:gap-[14px] mb-6 pb-6 border-b border-[#1f1f23]">
-                  <img
-                    className="w-20 h-20 sm:w-[90px] sm:h-[90px] object-cover rounded-[12px] border border-zinc-800 shrink-0"
-                    src={thumb(media.thumbnail)}
-                    alt={media.title}
-                    onError={(e) => {
-                      e.target.src =
-                        "https://placehold.co/90x90/18181b/3b82f6?text=No+Thumb";
-                    }}
-                  />
+                  <Thumbnail url={media.thumbnail} alt={media.title} />
                   <div className="flex-1 overflow-hidden">
                     <p className="font-syne text-[0.95rem] font-bold leading-[1.4] line-clamp-2 mb-[6px]">
                       {media.title}
