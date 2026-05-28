@@ -633,6 +633,11 @@ export default function Hero() {
                   Choose Format
                 </p>
 
+                {(!media.formats || media.formats.length === 0) ? (
+                  <p className="text-[0.82rem] text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-[16px] p-[14px]">
+                    No downloadable {tab === "music" ? "audio" : "video"} formats found for this link 😕
+                  </p>
+                ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-[10px]">
                   {media.formats.map((f, i) => {
                     const formatIdentifier = tab === 'music' ? f.format_id : f.height;
@@ -692,6 +697,7 @@ export default function Hero() {
                     );
                   })}
                 </div>
+                )}
               </div>
             )
           )}
