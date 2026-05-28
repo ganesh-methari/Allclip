@@ -28,6 +28,10 @@ const API = import.meta.env.VITE_API_URL || (isLocal
   : "https://stiffly-sprung-fringe.ngrok-free.dev"
 );
 
+// Only send the ngrok bypass header when hitting the ngrok tunnel.
+// Sending it to the local backend fails CORS preflight (header not in Access-Control-Allow-Headers).
+const ngrokHeaders = API.includes("ngrok") ? { "ngrok-skip-browser-warning": "true" } : {};
+
 
 // ==========================================
 // ✅ THUMBNAIL COMPONENT (Bypasses ngrok warning)
@@ -43,7 +47,7 @@ function Thumbnail({ url, alt }) {
     const fetchImage = async () => {
       try {
         const res = await fetch(`${API}/proxy/thumbnail?url=${encodeURIComponent(url)}`, {
-          headers: { "ngrok-skip-browser-warning": "true" }
+          headers: { ...ngrokHeaders }
         });
         if (res.ok) {
           const blob = await res.blob();
@@ -198,14 +202,14 @@ export default function Hero() {
       const requests = [
         axios.post(`${API}/music/info`, { url }, {
           timeout: 30000,
-          headers: { "ngrok-skip-browser-warning": "true" }
+          headers: { ...ngrokHeaders }
         }),
       ];
       if (!isSoundcloud) {
         requests.push(
           axios.post(`${API}/video/info`, { url }, {
             timeout: 30000,
-            headers: { "ngrok-skip-browser-warning": "true" }
+            headers: { ...ngrokHeaders }
           })
         );
       }
@@ -282,7 +286,7 @@ export default function Hero() {
         signal: controller.signal,
         headers: {
           ...headers,
-          "ngrok-skip-browser-warning": "true"
+          ...ngrokHeaders
         }
       });
 
